@@ -3,6 +3,8 @@ export interface LineChartData {
     labels: string[]
     data: number[]
     beginAtZero?: boolean
+    titleX?: string
+    titleY?: string
 };
 
 export interface StackedBarChartData {

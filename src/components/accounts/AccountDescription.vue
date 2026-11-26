@@ -164,15 +164,24 @@ onMounted(async () => {
                 { locale: "system", grouping: true, decimalPlaces: 2 }
             ),
         }
-        const balanceChart = { label: "balance", labels: [], data: [], beginAtZero: false };
+        const balanceChart = {
+            label: "balance",
+            labels: [],
+            data: [],
+            beginAtZero: false,
+            titleX: "operation number",
+            titleY: "CMTS",
+        };
+        // we query the indexer in descending order to get the last 50 operations ...
         const fetchedHistory = await api.appControllerGetAccountHistory({
             account_id: accountHash,
             sort: 'height',
             order: 'DESC',
             limit: 50,
         })
-        const entries = fetchedHistory.data.items;
-        for (const entry of fetchedHistory.data.items) {
+        // ... but we reverse the fetched entries to display them in chronological order
+        const entries = fetchedHistory.data.items.reverse();
+        for (const entry of entries) {
             const balance = CMTSToken.createAtomic(entry.newBalance);
             balanceChart.labels.push(entry.height);
             balanceChart.data.push(balance.getAmountAsCMTS());

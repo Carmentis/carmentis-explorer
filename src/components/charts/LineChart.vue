@@ -51,11 +51,19 @@ const options = {
     },
     scales: {
         x: {
+            title: {
+                display: props.chartData?.titleX !== undefined,
+                text: props.chartData?.titleX ?? "",
+            },
             grid: {
                 display: false,
             },
         },
         y: {
+            title: {
+                display: props.chartData?.titleY !== undefined,
+                text: props.chartData?.titleY ?? "",
+            },
             beginAtZero: props.chartData?.beginAtZero ?? true,
             grid: {
                 color: '#f3f4f6',
