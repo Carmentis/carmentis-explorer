@@ -42,23 +42,23 @@
                     </div>
                     <div class="detail-section">
                         <h3>Balance</h3>
-                        {{ accountObject.balance }}
+                        <PriceDisplay :amount="accountObject.balance" />
                     </div>
                     <div class="detail-section">
                         <h3>Spendable</h3>
-                        {{ accountObject.spendable }}
+                        <PriceDisplay :amount="accountObject.spendable" />
                     </div>
                     <div class="detail-section">
                         <h3>Locked in Staking</h3>
-                        {{ accountObject.staked }}
+                        <PriceDisplay :amount="accountObject.staked" />
                     </div>
                     <div class="detail-section">
                         <h3>Locked in Vesting</h3>
-                        {{ accountObject.vested }}
+                        <PriceDisplay :amount="accountObject.vested" />
                     </div>
                     <div class="detail-section">
                         <h3>Locked in Escrows</h3>
-                        {{ accountObject.escrowed }}
+                        <PriceDisplay :amount="accountObject.escrowed" />
                     </div>
                 </div>
             </div>
@@ -103,6 +103,7 @@ import {
     ACCOUNT_STANDARD,
 } from '@cmts-dev/carmentis-sdk-core'
 import { useNavigation } from '@/router/navigation'
+import PriceDisplay from "@/components/utils/PriceDisplay.vue"
 
 const navigation = useNavigation();
 
@@ -113,11 +114,11 @@ const accountObject = ref<{
     hash: string;
     type: string;
     pk: string;
-    balance: string;
-    spendable: string;
-    staked: string;
-    vested: string;
-    escrowed: string;
+    balance: number;
+    spendable: number;
+    staked: number;
+    vested: number;
+    escrowed: number;
     isSpecial: boolean;
 } | null>(null)
 const stats = ref<{ balanceChart: LineChartData } | null>(null)
@@ -143,26 +144,11 @@ onMounted(async () => {
             type: ACCOUNT_NAMES[accountType],
             isSpecial: accountType !== ACCOUNT_STANDARD,
             pk: account.publicKey,
-            balance: balance.toString(
-                TokenUnit.TOKEN,
-                { locale: "system", grouping: true, decimalPlaces: 2 }
-            ),
-            spendable: spendable.toString(
-                TokenUnit.TOKEN,
-                { locale: "system", grouping: true, decimalPlaces: 2 }
-            ),
-            staked: staked.toString(
-                TokenUnit.TOKEN,
-                { locale: "system", grouping: true, decimalPlaces: 2 }
-            ),
-            vested: vested.toString(
-                TokenUnit.TOKEN,
-                { locale: "system", grouping: true, decimalPlaces: 2 }
-            ),
-            escrowed: escrowed.toString(
-                TokenUnit.TOKEN,
-                { locale: "system", grouping: true, decimalPlaces: 2 }
-            ),
+            balance: balance.getAmountAsCMTS(),
+            spendable: spendable.getAmountAsCMTS(),
+            staked: staked.getAmountAsCMTS(),
+            vested: vested.getAmountAsCMTS(),
+            escrowed: escrowed.getAmountAsCMTS(),
         }
         const balanceChart = {
             label: "balance",

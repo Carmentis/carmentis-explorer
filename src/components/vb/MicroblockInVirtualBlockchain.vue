@@ -60,11 +60,11 @@
                     </div>
                     <div class="detail-section">
                         <h4>Gas Price</h4>
-                        {{ microblock.header.gasPrice }}
+                        <PriceDisplay :amount="microblock.header.gasPrice" />
                     </div>
                     <div class="detail-section">
                         <h4>Paid fees</h4>
-                        {{ microblock.header.paidFees }}
+                        <PriceDisplay :amount="microblock.header.paidFees" />
                     </div>
                     <div class="detail-section">
                         <h4>Previous Hash</h4>
@@ -150,6 +150,7 @@ import Button from 'primevue/button'
 import MicroblockInVirtualBlockchainSection from '@/components/vb/MicroblockInVirtualBlockchainSection.vue'
 import ProofDialog from '@/components/proofs/ProofDialog.vue'
 import { formatDate } from "@/utils/formatTime"
+import PriceDisplay from "@/components/utils/PriceDisplay.vue"
 import * as api from "@/indexer-sdk/indexer-api";
 import { useNavigation } from '@/router/navigation'
 
@@ -161,8 +162,8 @@ interface MicroblockData {
     header: {
         vbId: string
         size: number
-        gasPrice: string
-        paidFees: string
+        gasPrice: number
+        paidFees: number
         hash: string
         previousHash: string
         height: number
@@ -197,8 +198,8 @@ onMounted(async () => {
         const requestedMicroblock = microblocks.data.items[0];
         const serializedData = Base64.decodeBinary(requestedMicroblock.content);
         const mb = Microblock.loadFromSerializedMicroblock(serializedData);
-        const gasPrice = mb.getGasPrice().toString()
-        const paidFees = mb.getFees().toString()
+        const gasPrice = mb.getGasPrice().getAmountAsCMTS()
+        const paidFees = mb.getFees().getAmountAsCMTS()
 
         const signature = Utils.binaryToHexa(mb.getLastSignatureSection().signature)
         const signerAccount = mb.getFeesPayerAccount()

@@ -1494,6 +1494,38 @@
           "App"
         ]
       }
+    },
+    "/api/v1/exchange-rate": {
+      "get": {
+        "operationId": "AppController_getExchangeRate",
+        "parameters": [
+          {
+            "name": "target_currency",
+            "required": true,
+            "in": "query",
+            "description": "Three-letter ISO 4217 currency code to convert EUR into.",
+            "schema": {
+              "example": "USD",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExchangeRateResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "App"
+        ]
+      }
     }
   },
   "info": {
@@ -2779,6 +2811,29 @@
           "paidRewardInAtomics",
           "unpaidRewardInAtomics",
           "periods"
+        ]
+      },
+      "ExchangeRateResponseDto": {
+        "type": "object",
+        "properties": {
+          "sourceCurrency": {
+            "type": "string"
+          },
+          "targetCurrency": {
+            "type": "string"
+          },
+          "exchangeRate": {
+            "type": "number"
+          },
+          "retrievedAtInSeconds": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "sourceCurrency",
+          "targetCurrency",
+          "exchangeRate",
+          "retrievedAtInSeconds"
         ]
       }
     }

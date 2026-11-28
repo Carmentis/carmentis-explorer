@@ -9,6 +9,7 @@ import { getBalanceAvailability } from '@/utils/accountBalanceAvailability.ts'
 import Button from 'primevue/button'
 import * as api from "@/indexer-sdk/indexer-api";
 import { useNavigation } from '@/router/navigation'
+import PriceDisplay from "@/components/utils/PriceDisplay.vue"
 
 const navigation = useNavigation();
 
@@ -28,11 +29,11 @@ type NodeInfo = {
 }
 
 type StakeInfo = {
-    staked: string
+    staked: number
     unstaked:
         | {
               unstakingAt: string | undefined
-              unstaked: string
+              unstaked: number
           }
         | undefined
 }
@@ -68,10 +69,7 @@ onMounted(async () => {
 
         if (nodeStakingLock) {
             stakeObject.value = {
-                staked: CMTSToken.createAtomic(nodeStakingLock.lockedAmountInAtomics).toString(
-                    TokenUnit.TOKEN,
-                    { locale: "system", grouping: true, decimalPlaces: 2 }
-                ),
+                staked: CMTSToken.createAtomic(nodeStakingLock.lockedAmountInAtomics).getAmountAsCMTS(),
                 unstaked:
                     nodeStakingLock.parameters.plannedUnlockAmountInAtomics !== 0
                         ? {
@@ -80,10 +78,7 @@ onMounted(async () => {
                               ).toLocaleString(),
                               unstaked: CMTSToken.createAtomic(
                                   nodeStakingLock.parameters.plannedUnlockAmountInAtomics,
-                              ).toString(
-                                  TokenUnit.TOKEN,
-                                  { locale: "system", grouping: true, decimalPlaces: 2 }
-                              ),
+                              ).getAmountAsCMTS(),
                           }
                         : undefined,
             }
@@ -190,13 +185,13 @@ onMounted(async () => {
                     <div v-if="stakeObject !== null" class="flex flex-col gap-8">
                         <div class="detail-section">
                             <h3>Staked</h3>
-                            <p>{{ stakeObject.staked }}</p>
+                            <PriceDisplay :amount="stakeObject.staked" />
                         </div>
 
                         <div class="detail-section" v-if="stakeObject.unstaked">
                             <h3>Unstaking</h3>
                             <p class="mono">
-                                {{ stakeObject.unstaked.unstakingAt }} - {{ stakeObject.unstaked.unstaked }}
+                                {{ stakeObject.unstaked.unstakingAt }} - <PriceDisplay :amount="stakeObject.unstaked.unstaked" />
                             </p>
                         </div>
                     </div>

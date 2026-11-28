@@ -28,7 +28,7 @@
                 </div>
                 <div class="detail-section">
                     <h3>Amount</h3>
-                    {{ operation.amount }}
+                    <PriceDisplay :amount="operation.amount" />
                 </div>
                 <div class="detail-section">
                     <h3>Public reference</h3>
@@ -46,7 +46,8 @@ import { ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import * as api from "@/indexer-sdk/indexer-api";
 import { formatDate } from '@/utils/formatTime'
-import { BK_NAMES, BK_PLUS, CMTSToken, TokenUnit } from '@cmts-dev/carmentis-sdk-core'
+import PriceDisplay from "@/components/utils/PriceDisplay.vue"
+import { CMTSToken, BK_NAMES, BK_PLUS } from '@cmts-dev/carmentis-sdk-core'
 
 const route = useRoute()
 const accountId = route.params.accountId as string
@@ -58,7 +59,7 @@ const operation = ref<{
     timestamp: Date
     incoming: boolean
     type: string
-    amount: string
+    amount: number
     publicReference: string
 } | null>(null)
 
@@ -76,10 +77,7 @@ onMounted(async () => {
             timestamp: new Date(entry.timestamp * 1000),
             incoming: !!(entry.type & BK_PLUS),
             type: BK_NAMES[entry.type],
-            amount: CMTSToken.createAtomic(entry.amount).toString(
-                TokenUnit.TOKEN,
-                { locale: "system", grouping: true, decimalPlaces: 3 }
-            ),
+            amount: CMTSToken.createAtomic(entry.amount).getAmountAsCMTS(),
             publicReference: entry.publicReference,
         }
     } catch (error) {

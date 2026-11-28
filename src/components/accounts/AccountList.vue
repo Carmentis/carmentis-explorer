@@ -36,7 +36,7 @@
             </Column>
             <Column field="balance" header="Balance">
                 <template #body="{ data }">
-                    <span class="mono-cell" :title="data.balance">{{ data.balance }}</span>
+                    <PriceDisplay :amount="data.balance" :show-fiat="false" />
                 </template>
             </Column>
         </DataTable>
@@ -55,6 +55,7 @@ import ProgressSpinner from 'primevue/progressspinner'
 import * as api from "@/indexer-sdk/indexer-api";
 import { useNavigation } from '@/router/navigation'
 import { usePagination } from '@/utils/pagination'
+import PriceDisplay from "@/components/utils/PriceDisplay.vue"
 
 const navigation = useNavigation();
 const pagination = usePagination();
@@ -65,7 +66,7 @@ const accounts = ref<Account[]>([])
 export interface Account {
     hash: string
     pk: string
-    balance: string
+    balance: number
 }
 
 const onRowClick = (event: DataTableRowClickEvent) => {
@@ -85,10 +86,7 @@ onMounted(async () => {
             accounts.value.push({
                 hash: account.id,
                 pk: account.publicKey,
-                balance: CMTSToken.createAtomic(account.balance).toString(
-                    TokenUnit.TOKEN,
-                    { locale: "system", grouping: true, decimalPlaces: 2 }
-                ),
+                balance: CMTSToken.createAtomic(account.balance).getAmountAsCMTS(),
             })
         }
     } catch (error) {

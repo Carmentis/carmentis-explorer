@@ -72,7 +72,11 @@
                     </a>
                 </template>
             </Column>
-            <Column field="amount" header="Amount" />
+            <Column field="amount" header="Amount">
+                <template #body="{ data }">
+                    <PriceDisplay :amount="data.amount" :show-fiat="false" />
+                </template>
+            </Column>
         </DataTable>
     </div>
 </template>
@@ -90,7 +94,6 @@ import {
     BK_NAMES,
     BK_PLUS,
     CMTSToken,
-    TokenUnit,
     Utils,
     BlockchainUtils,
     Base64,
@@ -100,6 +103,7 @@ import { getTimeAgo } from '@/utils/formatTime'
 import * as api from '@/indexer-sdk/indexer-api.ts'
 import { useNavigation } from '@/router/navigation'
 import { usePagination } from '@/utils/pagination'
+import PriceDisplay from "@/components/utils/PriceDisplay.vue"
 
 const navigation = useNavigation();
 const pagination = usePagination();
@@ -117,7 +121,7 @@ export interface AccountHistory {
     type: string
     chainRefName: string
     chainRefLink: string
-    amount: string
+    amount: number
 }
 
 const onRowClick = (event: DataTableRowClickEvent) => {
@@ -169,10 +173,7 @@ onMounted(async () => {
                 type: BK_NAMES[entry.type],
                 chainRefName,
                 chainRefLink,
-                amount: CMTSToken.createAtomic(entry.amount).toString(
-                    TokenUnit.TOKEN,
-                    { locale: "system", grouping: true, decimalPlaces: 3 }
-                ),
+                amount: CMTSToken.createAtomic(entry.amount).getAmountAsCMTS(),
             })
         }
     } catch (error) {

@@ -14,6 +14,7 @@ import type {
   AppControllerGetAccountsParams,
   AppControllerGetApplicationsParams,
   AppControllerGetBlocksParams,
+  AppControllerGetExchangeRateParams,
   AppControllerGetGasPriceParams,
   AppControllerGetMicroblockProofParams,
   AppControllerGetMicroblockStatsParams,
@@ -30,6 +31,7 @@ import type {
   ApplicationListResponseDto,
   BlockListResponseDto,
   ChainResponseDto,
+  ExchangeRateResponseDto,
   GasPriceResponseDto,
   MicroblockListResponseDto,
   MicroblockProofResponseDto,
@@ -823,6 +825,46 @@ export const getAppControllerGetNodeRewardUrl = (params: AppControllerGetNodeRew
 export const appControllerGetNodeReward = async (params: AppControllerGetNodeRewardParams, options?: RequestInit): Promise<appControllerGetNodeRewardResponse> => {
 
   return customFetch<appControllerGetNodeRewardResponse>(getAppControllerGetNodeRewardUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export type appControllerGetExchangeRateResponse200 = {
+  data: ExchangeRateResponseDto
+  status: 200
+}
+
+export type appControllerGetExchangeRateResponseSuccess = (appControllerGetExchangeRateResponse200) & {
+  headers: Headers;
+};
+;
+
+export type appControllerGetExchangeRateResponse = (appControllerGetExchangeRateResponseSuccess)
+
+export const getAppControllerGetExchangeRateUrl = (params: AppControllerGetExchangeRateParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/exchange-rate?${stringifiedParams}` : `/api/v1/exchange-rate`
+}
+
+export const appControllerGetExchangeRate = async (params: AppControllerGetExchangeRateParams, options?: RequestInit): Promise<appControllerGetExchangeRateResponse> => {
+
+  return customFetch<appControllerGetExchangeRateResponse>(getAppControllerGetExchangeRateUrl(params),
   {
     ...options,
     method: 'GET'
