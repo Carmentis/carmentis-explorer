@@ -1,6 +1,6 @@
-minimumReleaseAge: 0
+allowBuilds:
+  cbor-extract: true
+  esbuild: true
+  vue-demi: true
 
-onlyBuiltDependencies:
-  - cbor-extract
-  - esbuild
-  - vue-demi
+minimumReleaseAge: 0
