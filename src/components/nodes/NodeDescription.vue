@@ -4,12 +4,13 @@ import StackedBarChart from '@/components/charts/StackedBarChart.vue'
 import { type StackedBarChartData } from '@/components/charts/ChartData'
 import { useRoute } from 'vue-router'
 import { formatHour } from '@/utils/formatTime'
-import { CMTSToken, TokenUnit, Utils } from '@cmts-dev/carmentis-sdk-core'
+import { CMTSToken, Utils } from '@cmts-dev/carmentis-sdk-core'
 import { getBalanceAvailability } from '@/utils/accountBalanceAvailability.ts'
 import Button from 'primevue/button'
 import * as api from "@/indexer-sdk/indexer-api";
 import { useNavigation } from '@/router/navigation'
 import PriceDisplay from "@/components/utils/PriceDisplay.vue"
+import AbbreviatedValue from '@/components/utils/AbbreviatedValue.vue'
 
 const navigation = useNavigation();
 
@@ -24,6 +25,7 @@ type NodeInfo = {
     rpc: string
     nodeOwnerName: string
     nodeOwnerOrgId: string
+    publicKeyType: string
     publicKey: string
     address: string
 }
@@ -63,6 +65,7 @@ onMounted(async () => {
             rpc: node.rpcEndpoint,
             nodeOwnerName: owner.name,
             nodeOwnerOrgId: node.organizationId,
+            publicKeyType: node.cometPublicKeyType,
             publicKey: node.cometPublicKey,
             address: node.address,
         }
@@ -148,12 +151,17 @@ onMounted(async () => {
 
                     <div class="detail-section">
                         <h3>Moniker</h3>
-                        <p class="mono">{{ nodeObject.moniker }}</p>
+                        {{ nodeObject.moniker }}
+                    </div>
+
+                    <div class="detail-section">
+                        <h3>CometBFT Public Key Type</h3>
+                        {{ nodeObject.publicKeyType }}
                     </div>
 
                     <div class="detail-section">
                         <h3>CometBFT Public Key</h3>
-                        <p class="mono">{{ nodeObject.publicKey }}</p>
+                        <p class="mono"><AbbreviatedValue :value="nodeObject.publicKey" /></p>
                     </div>
 
                     <div class="detail-section">

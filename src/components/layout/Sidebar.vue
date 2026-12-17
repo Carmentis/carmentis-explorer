@@ -65,7 +65,7 @@
                     <InputIcon class="pi pi-search" />
                     <InputText
                         v-model="searchQuery"
-                        placeholder="Enter hash, block height, entity name, ..."
+                        placeholder="Enter hash, block height, entity name, public key, ..."
                         class="search-input"
                         @input="onSearchInput"
                         @keyup.enter="(e) => navigateToFirstResult(e)"

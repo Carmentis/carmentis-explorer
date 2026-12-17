@@ -38,7 +38,8 @@
                     </div>
                     <div class="detail-section">
                         <h3>Public Key</h3>
-                        <p class="mono">{{ accountObject.isSpecial ? "(none)" : accountObject.pk }}</p>
+                        <p v-if="accountObject.isSpecial">(none)</p>
+                        <p v-else class="mono"><AbbreviatedValue :value="accountObject.pk" /></p>
                     </div>
                     <div class="detail-section">
                         <h3>Balance</h3>
@@ -96,7 +97,6 @@ import ProofDialog from '@/components/proofs/ProofDialog.vue'
 import * as api from "@/indexer-sdk/indexer-api";
 import {
     CMTSToken,
-    TokenUnit,
     Utils,
     Economics,
     ACCOUNT_NAMES,
@@ -104,6 +104,7 @@ import {
 } from '@cmts-dev/carmentis-sdk-core'
 import { useNavigation } from '@/router/navigation'
 import PriceDisplay from "@/components/utils/PriceDisplay.vue"
+import AbbreviatedValue from '../utils/AbbreviatedValue.vue'
 
 const navigation = useNavigation();
 

@@ -120,7 +120,7 @@
                     <p v-if="sig.blockIdFlag === 2" class="mono">
                         <strong>Timestamp:</strong> {{ formatDate(sig.timestamp) }}
                     </p>
-                    <p v-if="sig.blockIdFlag === 2" class="mono"><strong>Signature:</strong> {{ sig.signature }}</p>
+                    <p v-if="sig.blockIdFlag === 2" class="mono"><strong>Signature:</strong><AbbreviatedValue :value="sig.signature" /></p>
                 </div>
             </div>
         </div>
@@ -138,6 +138,7 @@ import CollapsibleCard from '@/components/utils/CollapsibleCard.vue'
 import { formatDate } from "@/utils/formatTime"
 import * as api from "@/indexer-sdk/indexer-api";
 import { useNavigation } from '@/router/navigation'
+import AbbreviatedValue from '@/components/utils/AbbreviatedValue.vue'
 
 const navigation = useNavigation();
 
