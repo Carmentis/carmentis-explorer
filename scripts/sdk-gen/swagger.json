@@ -344,7 +344,7 @@
             "name": "hash",
             "required": false,
             "in": "query",
-            "description": "Block hash",
+            "description": "Microblock hash",
             "schema": {
               "example": "511d98d94eac50e6bd5df8dad285c90c309c55a57bdf9db8c57d0ec931c7c57a",
               "type": "string"
@@ -368,6 +368,16 @@
             "schema": {
               "example": "c4807cb71556c183ad79880be6c2732ae8b82089bbb27845f4452f27222900bc",
               "type": "string"
+            }
+          },
+          {
+            "name": "height",
+            "required": false,
+            "in": "query",
+            "description": "Microblock height within the virtual blockchain. Requires vb_id.",
+            "schema": {
+              "example": 3,
+              "type": "number"
             }
           },
           {
@@ -2412,6 +2422,11 @@
           "sectionIndex": {
             "type": "number"
           },
+          "type": {
+            "type": "string",
+            "description": "Certificate type: 'KEY_ATTESTATION_JWT', or 'LEGACY_JWT' for the legacy '__cert__' format",
+            "example": "KEY_ATTESTATION_JWT"
+          },
           "jwt": {
             "type": "string"
           }
@@ -2420,6 +2435,7 @@
           "microblockHash",
           "microblockHeight",
           "sectionIndex",
+          "type",
           "jwt"
         ]
       },

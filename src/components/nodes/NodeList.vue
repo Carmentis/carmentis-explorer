@@ -32,7 +32,7 @@
             </template>
             <Column v-if="minWidth(1000)" field="hash" header="ID">
                 <template #body="{ data }">
-                    <span class="mono-cell mono" :title="data.hash">{{ shortenHash(data.hash) }}</span>
+                    <span class="mono-cell font-mono" :title="data.hash">{{ shortenHash(data.hash) }}</span>
                 </template>
             </Column>
             <Column field="moniker" header="Moniker">
@@ -43,7 +43,7 @@
             <Column field="owner" header="Owner">
                 <template #body="{ data }">
                     <a
-                        class="font-mono text-sm text-gray-900 truncate font-medium"
+                        class="text-sm text-gray-900 truncate font-medium"
                         @click="navigation.organization(data.ownerVbId)"
                     >
                         {{ data.ownerName }}

@@ -12,6 +12,15 @@ export function formatDate(date: Date): string {
 }
 
 /**
+ * Formats a date without the time according to LOCALE (e.g. 'Dec 21, 2026').
+ * @param {Date} date
+ * @returns {string}
+ */
+export function formatDateOnly(date: Date): string {
+    return new Intl.DateTimeFormat(LOCALE, { dateStyle: "medium" }).format(new Date(date))
+}
+
+/**
  * Formats day + month according to LOCALE.
  * @param {Date} day
  * @returns {string}

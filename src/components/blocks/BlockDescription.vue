@@ -18,7 +18,7 @@
                     </div>
                     <div class="detail-section">
                         <h4>Block Hash</h4>
-                        <p class="mono">{{ block.blockHash }}</p>
+                        <p class="font-mono">{{ block.blockHash }}</p>
                     </div>
                     <div class="detail-section">
                         <h4>Time</h4>
@@ -30,7 +30,7 @@
                     </div>
                     <div class="detail-section">
                         <h4>Proposer Address</h4>
-                        <p class="mono">
+                        <p class="font-mono">
                             <a class="cursor-pointer" @click.stop="nodeByAddress(block.header.proposerAddress)">
                                 {{ block.header.proposerAddress }}
                             </a>
@@ -44,35 +44,35 @@
                 <template #title>Comet BFT Hashes</template>
                 <div class="detail-section">
                     <h4>Last Commit Hash</h4>
-                    <p class="mono">{{ block.header.lastCommitHash }}</p>
+                    <p class="font-mono">{{ block.header.lastCommitHash }}</p>
                 </div>
                 <div class="detail-section">
                     <h4>Data Hash</h4>
-                    <p class="mono">{{ block.header.dataHash }}</p>
+                    <p class="font-mono">{{ block.header.dataHash }}</p>
                 </div>
                 <div class="detail-section">
                     <h4>Validators Hash</h4>
-                    <p class="mono">{{ block.header.validatorsHash }}</p>
+                    <p class="font-mono">{{ block.header.validatorsHash }}</p>
                 </div>
                 <div class="detail-section">
                     <h4>Next Validators Hash</h4>
-                    <p class="mono">{{ block.header.nextValidatorsHash }}</p>
+                    <p class="font-mono">{{ block.header.nextValidatorsHash }}</p>
                 </div>
                 <div class="detail-section">
                     <h4>Consensus Hash</h4>
-                    <p class="mono">{{ block.header.consensusHash }}</p>
+                    <p class="font-mono">{{ block.header.consensusHash }}</p>
                 </div>
                 <div class="detail-section">
                     <h4>App Hash</h4>
-                    <p class="mono">{{ block.header.appHash }}</p>
+                    <p class="font-mono">{{ block.header.appHash }}</p>
                 </div>
                 <div class="detail-section">
                     <h4>Last Results Hash</h4>
-                    <p class="mono">{{ block.header.lastResultsHash }}</p>
+                    <p class="font-mono">{{ block.header.lastResultsHash }}</p>
                 </div>
                 <div class="detail-section">
                     <h4>Evidence Hash</h4>
-                    <p class="mono">{{ block.header.evidenceHash }}</p>
+                    <p class="font-mono">{{ block.header.evidenceHash }}</p>
                 </div>
             </CollapsibleCard>
 
@@ -81,19 +81,19 @@
                 <template #title>ABCI Hashes</template>
                 <div class="detail-section">
                     <h4>Virtual Blockchain Radix Hash</h4>
-                    <p class="mono">{{ block.abci.vbRadixHash }}</p>
+                    <p class="font-mono">{{ block.abci.vbRadixHash }}</p>
                 </div>
                 <div class="detail-section">
                     <h4>Token Radix Hash</h4>
-                    <p class="mono">{{ block.abci.tokenRadixHash }}</p>
+                    <p class="font-mono">{{ block.abci.tokenRadixHash }}</p>
                 </div>
                 <div class="detail-section">
                     <h4>Storage Hash</h4>
-                    <p class="mono">{{ block.abci.storageHash }}</p>
+                    <p class="font-mono">{{ block.abci.storageHash }}</p>
                 </div>
                 <div class="detail-section">
                     <h4>App Hash</h4>
-                    <p class="mono">{{ block.abci.appHash }}</p>
+                    <p class="font-mono">{{ block.abci.appHash }}</p>
                 </div>
             </CollapsibleCard>
 
@@ -115,12 +115,12 @@
                     class="signature-item"
                 >
                     <h5>Signature {{ index + 1 }}</h5>
-                    <p class="mono"><strong>Type:</strong> {{ sig.blockIdFlag }}</p>
-                    <p v-if="sig.blockIdFlag === 2" class="mono"><strong>Validator:</strong> {{ sig.validatorAddress }}</p>
-                    <p v-if="sig.blockIdFlag === 2" class="mono">
+                    <p class="font-mono"><strong>Type:</strong> {{ sig.blockIdFlag }}</p>
+                    <p v-if="sig.blockIdFlag === 2" class="font-mono"><strong>Validator:</strong> {{ sig.validatorAddress }}</p>
+                    <p v-if="sig.blockIdFlag === 2" class="font-mono">
                         <strong>Timestamp:</strong> {{ formatDate(sig.timestamp) }}
                     </p>
-                    <p v-if="sig.blockIdFlag === 2" class="mono"><strong>Signature:</strong><AbbreviatedValue :value="sig.signature" /></p>
+                    <p v-if="sig.blockIdFlag === 2" class="font-mono"><strong>Signature:</strong><AbbreviatedValue :value="sig.signature" /></p>
                 </div>
             </div>
         </div>

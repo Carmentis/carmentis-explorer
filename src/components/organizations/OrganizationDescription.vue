@@ -18,7 +18,7 @@
                 <div class="cards-grid">
                     <div class="detail-section">
                         <h3>Hash</h3>
-                        <p class="mono">{{ organization.hash }}</p>
+                        <p class="font-mono">{{ organization.hash }}</p>
                     </div>
                     <div class="detail-section">
                         <h3>Name</h3>
@@ -37,7 +37,7 @@
                     </div>
                     <div class="detail-section">
                         <h3>Account</h3>
-                        <p class="mono">
+                        <p class="font-mono">
                             <a
                                 @click.stop="navigation.account(organization!.accountId)"
                                 class="cursor-pointer"
@@ -49,35 +49,16 @@
                     </div>
                 </div>
             </div>
-            <div v-for="cert in certificates" class="details-card mt-4">
-                <h3>Certificates</h3>
-                <div class="cards-grid">
-                    <div class="detail-section">
-                        <h3>Microblock</h3>
-                        <p class="mono">
-                            <a
-                                @click.stop="navigation.microblockSection(cert.microblockHash, cert.sectionIndex)"
-                                class="cursor-pointer"
-                                type="button"
-                            >
-                            {{ cert.microblockHash }}
-                            </a>
-                        </p>
-                    </div>
+            <section v-if="certificates.length > 0" class="mt-6">
+                <h3 class="certificates-title">Certificates ({{ certificates.length }})</h3>
+                <div class="certificates-list">
+                    <OrganizationCertificateCard
+                        v-for="cert in certificates"
+                        :key="`${cert.microblockHash}:${cert.sectionIndex}`"
+                        :certificate="cert"
+                    />
                 </div>
-                <div v-for="(entry, ndx) in cert.content" class="mt-4">
-                    <h4>Certificate {{ ndx + 1 }}</h4>
-                    <div class="cards-grid mt-2">
-                        <div class="detail-section">
-                            <p>Issuer: {{ entry.issuer }}</p>
-                            <p>Subject: {{ entry.subject }}</p>
-                            <p>Valid from: {{ formatDate(entry.notBefore) }}</p>
-                            <p>Valid until: {{ formatDate(entry.notAfter) }}</p>
-                            <p>Serial Number: {{ entry.serialNumber }}</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            </section>
         </div>
 
         <p v-else-if="!loading" class="empty">Organization not found.</p>
@@ -90,14 +71,11 @@ import { useRoute } from 'vue-router'
 import Button from 'primevue/button'
 import * as api from "@/indexer-sdk/indexer-api"
 import { useNavigation } from '@/router/navigation'
-import { formatDate } from "@/utils/formatTime"
+import OrganizationCertificateCard from "./OrganizationCertificateCard.vue"
 import {
-    SdJwt,
-    IdentifierParser,
-    JwkParser,
-    X509,
-    type PublicKey
-} from "@cmts-dev/carmentis-sdk-vc"
+    decodeOrganizationCertificate,
+    type OrganizationCertificateView,
+} from "@/utils/organizationCertificates"
 
 const navigation = useNavigation();
 
@@ -113,22 +91,7 @@ const organization = ref<{
     accountId: string
 } | null>(null)
 
-interface CertificateContent {
-    subject: string,
-    issuer: string,
-    notBefore: Date,
-    notAfter: Date,
-    serialNumber: string,
-    publicKey: PublicKey,
-}
-
-interface Certificate {
-    microblockHash: string,
-    sectionIndex: number,
-    content: CertificateContent[],
-}
-
-const certificates = ref<Certificate[]>([])
+const certificates = ref<OrganizationCertificateView[]>([])
 
 onMounted(async () => {
     try {
@@ -139,32 +102,9 @@ onMounted(async () => {
         const accountId = org.accountId;
         const certs = await api.appControllerGetOrganizationCertificates({ vb_id: orgHash });
 
-        for (const certificate of certs?.data?.items ?? []) {
-            const sdJwt = new SdJwt(certificate.jwt);
-            const issuer = await sdJwt.getIssuer();
-            const issuerId = IdentifierParser.parse(issuer);
-
-            if (issuerId.type == "did" && issuerId.method == "jwk") {
-                const parsedJwk = JwkParser.parse(issuerId.value);
-
-                if (parsedJwk.x5c) {
-                    const chain = X509.decodeX5c(parsedJwk.x5c);
-                    const entry: Certificate = {
-                        microblockHash: certificate.microblockHash,
-                        sectionIndex: certificate.sectionIndex,
-                        content: chain.map((e) => ({
-                            subject: e.subject,
-                            issuer: e.issuer,
-                            notBefore: e.notBefore,
-                            notAfter: e.notAfter,
-                            publicKey: e.publicKey,
-                            serialNumber: e.serialNumber,
-                        }))
-                    };
-                    certificates.value.push(entry);
-                }
-            }
-        }
+        certificates.value = await Promise.all(
+            (certs?.data?.items ?? []).map(decodeOrganizationCertificate)
+        );
 
         organization.value = {
             hash: orgHash,
@@ -180,3 +120,15 @@ onMounted(async () => {
     }
 })
 </script>
+
+<style scoped>
+.certificates-title {
+    margin-bottom: var(--spacing-md);
+}
+
+.certificates-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+}
+</style>

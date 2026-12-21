@@ -121,14 +121,14 @@
                         <div class="flex flex-col flex-1 min-w-0">
                             <div v-if="minWidth(800)" class="text-sm text-gray-500">
                                 <a
-                                    class="font-mono text-sm text-gray-900 truncate font-medium"
+                                    class="text-sm text-gray-900 truncate font-medium"
                                     @click.stop="navigation.node(block.nodeId)"
                                 >
                                     {{ block.nodeMoniker }}
                                 </a>
                                 owned by
                                 <a
-                                    class="font-mono text-sm text-gray-900 truncate font-medium"
+                                    class="text-sm text-gray-900 truncate font-medium"
                                     @click.stop="navigation.organization(block.nodeOwnerId)"
                                 >
                                     {{ block.nodeOwnerName }}

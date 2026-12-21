@@ -13,6 +13,21 @@
             label="Microblock Proof"
             @click="showProof()"
         />
+        <Button
+            v-if="microblock && !loading && microblock.header.height > 1"
+            class="mr-3 mb-3 h-8"
+            icon="pi pi-arrow-left"
+            label="Previous"
+            @click="navigation.microblock(microblock.header.previousHash)"
+        />
+        <Button
+            v-if="microblock && !loading && nextMicroblockHash"
+            class="mr-3 mb-3 h-8"
+            icon="pi pi-arrow-right"
+            iconPos="right"
+            label="Next"
+            @click="navigation.microblock(nextMicroblockHash)"
+        />
 
         <div v-if="loading" class="loading">
             <ProgressSpinner />
@@ -40,11 +55,11 @@
                 <div class="cards-grid">
                     <div class="detail-section">
                         <h4>Microblock Hash</h4>
-                        <p class="mono">{{ microblock.header.hash }}</p>
+                        <p class="font-mono">{{ microblock.header.hash }}</p>
                     </div>
                     <div class="detail-section">
                         <h4>Virtual Blockchain ID</h4>
-                        <p class="mono">
+                        <p class="font-mono">
                             <a
                                 @click.stop="navigation.virtualBlockchain(microblock.header.vbId)"
                                 class="cursor-pointer"
@@ -68,7 +83,7 @@
                     </div>
                     <div class="detail-section">
                         <h4>Previous Hash</h4>
-                        <p class="mono">
+                        <p class="font-mono">
                             <a v-if="microblock.header.height > 1"
                                 @click.stop="navigation.microblock(microblock.header.previousHash)"
                                 class="cursor-pointer"
@@ -83,7 +98,7 @@
                     </div>
                     <div class="detail-section">
                         <h4>Height</h4>
-                        <p class="mono">{{ microblock.header.height }}</p>
+                        <p>{{ microblock.header.height }}</p>
                     </div>
                     <div class="detail-section">
                         <h4>Timestamp</h4>
@@ -91,7 +106,7 @@
                     </div>
                     <div class="detail-section">
                         <h4>Signed by</h4>
-                        <p class="mono">
+                        <p class="font-mono">
                             <a class="cursor-pointer" @click.stop="navigation.account(microblock.header.signer)">
                                 {{ microblock.header.signer }}
                             </a>
@@ -99,7 +114,7 @@
                     </div>
                     <div class="detail-section">
                         <h4>Signature</h4>
-                        <p>{{ microblock.header.signature }}</p>
+                        <p class="font-mono">{{ microblock.header.signature }}</p>
                     </div>
                 </div>
             </div>
@@ -143,7 +158,7 @@
 
 <script setup lang="ts">
 import { useRoute } from 'vue-router'
-import { onMounted, ref } from 'vue'
+import { ref, watch } from 'vue'
 import { Base64, Microblock, Utils } from '@cmts-dev/carmentis-sdk-core'
 import ProgressSpinner from 'primevue/progressspinner'
 import Button from 'primevue/button'
@@ -181,12 +196,41 @@ const sectionIndex = ref(parseInt((route.params?.sectionIndex ?? "") as string))
 const loading = ref(true)
 const showProofDialog = ref<boolean>(false)
 const microblock = ref<MicroblockData | null>(null)
+const nextMicroblockHash = ref<string | null>(null)
 
 function showProof() {
     showProofDialog.value = true
 }
 
-onMounted(async () => {
+async function fetchNextMicroblockHash(vbId: string, height: number): Promise<string | null> {
+    try {
+        const next = await api.appControllerGetMicroblocks({
+            vb_id: vbId,
+            height: height + 1,
+        });
+        return next.data.items[0]?.hash ?? null;
+    } catch (error) {
+        console.error('Error fetching next microblock:', error)
+        return null;
+    }
+}
+
+// The component is reused by the router when navigating between microblocks
+// (e.g. with the Previous/Next buttons), so we reload on every param change.
+watch(
+    () => [route.params.mbHash, route.params.sectionIndex],
+    () => {
+        mbHash.value = route.params.mbHash as string
+        sectionIndex.value = parseInt((route.params?.sectionIndex ?? "") as string)
+        loadMicroblock()
+    },
+    { immediate: true }
+)
+
+async function loadMicroblock() {
+    loading.value = true
+    microblock.value = null
+    nextMicroblockHash.value = null
     try {
         const microblocks = await api.appControllerGetMicroblocks({
             hash: mbHash.value,
@@ -223,6 +267,10 @@ onMounted(async () => {
                 transactions: mb.getAllSections().map((tx) => JSON.stringify(tx)),
             },
         }
+        nextMicroblockHash.value = await fetchNextMicroblockHash(
+            requestedMicroblock.virtualBlockchainId,
+            mb.getHeight()
+        )
     } catch (error) {
         console.error('Error fetching microblock:', error)
     } finally {
@@ -237,7 +285,7 @@ onMounted(async () => {
         );
         loading.value = false
     }
-})
+}
 </script>
 
 <style scoped>

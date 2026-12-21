@@ -26,7 +26,7 @@ limit?: number;
  */
 sort?: AppControllerGetMicroblocksSort;
 /**
- * Block hash
+ * Microblock hash
  */
 hash?: string;
 /**
@@ -37,6 +37,10 @@ block_height?: number;
  * Virtual blockchain ID
  */
 vb_id?: string;
+/**
+ * Microblock height within the virtual blockchain. Requires vb_id.
+ */
+height?: number;
 /**
  * Flag to include the microblock content in the response
  */

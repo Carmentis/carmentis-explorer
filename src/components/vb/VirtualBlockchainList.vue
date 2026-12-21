@@ -34,7 +34,7 @@
             </template>
             <Column v-if="minWidth(1000)" field="hash" header="ID">
                 <template #body="{ data }">
-                    <span class="mono-cell mono" :title="data.id">{{ shortenHash(data.id) }}</span>
+                    <span class="mono-cell font-mono" :title="data.id">{{ shortenHash(data.id) }}</span>
                 </template>
             </Column>
             <Column field="type" header="Type" />

@@ -26,12 +26,12 @@
             </template>
             <Column field="hash" header="ID">
                 <template #body="{ data }">
-                    <span class="mono-cell mono" :title="data.hash">{{ shortenHash(data.hash) }}</span>
+                    <span class="mono-cell font-mono" :title="data.hash">{{ shortenHash(data.hash) }}</span>
                 </template>
             </Column>
             <Column v-if="minWidth(1000)" field="pk" header="Public Key">
                 <template #body="{ data }">
-                    <span class="mono-cell mono" :title="data.pk">{{ shortenHash(data.pk, 20, 4) || "(none)" }}</span>
+                    <span class="mono-cell font-mono" :title="data.pk">{{ shortenHash(data.pk, 20, 4) || "(none)" }}</span>
                 </template>
             </Column>
             <Column field="balance" header="Balance">

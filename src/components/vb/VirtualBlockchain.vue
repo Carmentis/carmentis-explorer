@@ -93,11 +93,11 @@ onMounted(async () => {
                 <div class="cards-grid">
                     <div class="detail-section">
                         <h4>Identifier</h4>
-                        <p class="mono">{{ vbData.identifier }}</p>
+                        <p class="font-mono">{{ vbData.identifier }}</p>
                     </div>
                     <div class="detail-section">
                         <h4>Height</h4>
-                        <p class="mono">{{ vbData.height }}</p>
+                        <p>{{ vbData.height }}</p>
                     </div>
                     <div class="detail-section">
                         <h4>Type</h4>
@@ -138,7 +138,7 @@ onMounted(async () => {
                         @click.stop="navigation.microblock(hash)"
                     >
                         <h5>Microblock #{{ height }}</h5>
-                        <p class="mono">{{ hash }}</p>
+                        <p class="font-mono">{{ hash }}</p>
                     </div>
                 </div>
                 <p v-else class="empty">No microblocks in this virtual blockchain</p>

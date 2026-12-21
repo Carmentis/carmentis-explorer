@@ -31,7 +31,7 @@
             <Column field="accountId" header="Account">
                 <template #body="{ data }">
                     <a
-                        class="mono text-sm text-gray-900 truncate font-medium"
+                        class="font-mono text-sm text-gray-900 truncate font-medium"
                         @click.stop="navigation.account(data.accountId)"
                     >
                         {{ shortenHash(data.accountId) }}
@@ -41,7 +41,7 @@
             <Column v-if="minWidth(1200)" field="linkedAccountId" header="Linked Account">
                 <template #body="{ data }">
                     <a
-                        class="mono text-sm text-gray-900 truncate font-medium"
+                        class="font-mono text-sm text-gray-900 truncate font-medium"
                         @click.stop="navigation.account(data.linkedAccountId)"
                     >
                         {{ shortenHash(data.linkedAccountId) }}

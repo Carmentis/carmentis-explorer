@@ -141,7 +141,7 @@ onMounted(async () => {
                 <div class="cards-grid">
                     <div class="detail-section">
                         <h3>Hash</h3>
-                        <p class="mono">{{ nodeObject.hash }}</p>
+                        <p class="font-mono">{{ nodeObject.hash }}</p>
                     </div>
 
                     <div class="detail-section">
@@ -161,12 +161,12 @@ onMounted(async () => {
 
                     <div class="detail-section">
                         <h3>CometBFT Public Key</h3>
-                        <p class="mono"><AbbreviatedValue :value="nodeObject.publicKey" /></p>
+                        <p class="font-mono"><AbbreviatedValue :value="nodeObject.publicKey" /></p>
                     </div>
 
                     <div class="detail-section">
                         <h3>CometBFT Address</h3>
-                        <p class="mono">{{ nodeObject.address }}</p>
+                        <p class="font-mono">{{ nodeObject.address }}</p>
                     </div>
 
                     <div class="detail-section">
@@ -198,7 +198,7 @@ onMounted(async () => {
 
                         <div class="detail-section" v-if="stakeObject.unstaked">
                             <h3>Unstaking</h3>
-                            <p class="mono">
+                            <p>
                                 {{ stakeObject.unstaked.unstakingAt }} - <PriceDisplay :amount="stakeObject.unstaked.unstaked" />
                             </p>
                         </div>
@@ -206,7 +206,7 @@ onMounted(async () => {
                     <div v-else>
                         <div class="detail-section">
                             <h3>Staked</h3>
-                            <p class="mono">No stake</p>
+                            <p>No stake</p>
                         </div>
                     </div>
                 </div>

@@ -30,7 +30,7 @@
                 <div class="cards-grid">
                     <div class="detail-section">
                         <h3>Hash</h3>
-                        <p class="mono">{{ accountObject.hash }}</p>
+                        <p class="font-mono">{{ accountObject.hash }}</p>
                     </div>
                     <div class="detail-section">
                         <h3>Type</h3>

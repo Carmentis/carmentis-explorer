@@ -17,7 +17,7 @@
             <div class="cards-grid">
                 <div class="detail-section">
                     <h3>Hash</h3>
-                    <p class="mono">{{ application.hash }}</p>
+                    <p class="font-mono">{{ application.hash }}</p>
                 </div>
                 <div class="detail-section">
                     <h3>Name</h3>

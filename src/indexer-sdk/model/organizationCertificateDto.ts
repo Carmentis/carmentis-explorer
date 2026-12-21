@@ -10,5 +10,7 @@ export interface OrganizationCertificateDto {
   microblockHash: string;
   microblockHeight: number;
   sectionIndex: number;
+  /** Certificate type: 'KEY_ATTESTATION_JWT', or 'LEGACY_JWT' for the legacy '__cert__' format */
+  type: string;
   jwt: string;
 }

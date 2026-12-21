@@ -26,13 +26,13 @@
             </template>
             <Column field="hash" header="ID">
                 <template #body="{ data }">
-                    <span class="mono-cell mono" :title="data.hash">{{ shortenHash(data.hash) }}</span>
+                    <span class="mono-cell font-mono" :title="data.hash">{{ shortenHash(data.hash) }}</span>
                 </template>
             </Column>
             <Column field="organizationName" header="Organization">
                 <template #body="{ data }">
                     <a
-                        class="mono text-sm text-gray-900 truncate font-medium"
+                        class="text-sm text-gray-900 truncate font-medium"
                         @click.stop="navigation.organization(data.organizationId)"
                     >
                         {{ data.organizationName }}
