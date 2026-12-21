@@ -16,6 +16,24 @@ import BlockDescription from '../components/blocks/BlockDescription.vue'
 import VirtualBlockchain from '@/components/vb/VirtualBlockchain.vue'
 import VirtualBlockchainList from '@/components/vb/VirtualBlockchainList.vue'
 import MicroblockInVirtualBlockchain from '@/components/vb/MicroblockInVirtualBlockchain.vue'
+import * as api from '@/indexer-sdk/indexer-api'
+import { AppControllerSearchType } from '@/indexer-sdk/model/appControllerSearchType'
+
+/**
+ * The indexer cannot fetch a block by hash, but its search endpoint resolves a
+ * 64-hex block hash to the block height: redirect to the canonical height URL.
+ * When the hash is unknown, BlockDescription shows "Block not found".
+ */
+async function resolveBlockHash(hash: string): Promise<string | null> {
+    try {
+        const response = await api.appControllerSearch({ q: hash, type: AppControllerSearchType.block })
+        const item = response.data.items.find((i) => i.type === AppControllerSearchType.block)
+        return item ? `/block/height/${item.id}` : null
+    } catch (error) {
+        console.error('Error resolving block hash:', error)
+        return null
+    }
+}
 
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
@@ -108,6 +126,10 @@ const router = createRouter({
             component: BlockDescription,
             name: 'BlockDescriptionByHash',
             meta: { title: 'Block' },
+            beforeEnter: async (to) => {
+                const target = await resolveBlockHash(String(to.params.blockHash).trim())
+                return target ? { path: target, replace: true } : true
+            },
         },
         {
             path: '/block/height/:blockHeight',

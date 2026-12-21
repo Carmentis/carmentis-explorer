@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import { usePreferencesStore } from '@/stores/preferences'
 import { Line } from 'vue-chartjs'
-import { type LineChartData } from './ChartData'
+import { type LineChartData, CHART_COLORS, chartFrameColors } from './ChartData'
 import {
     Chart as ChartJS,
     CategoryScale,
@@ -12,15 +14,9 @@ import {
     Filler,
 } from 'chart.js'
 
-ChartJS.register(
-    CategoryScale,
-    LinearScale,
-    PointElement,
-    LineElement,
-    Tooltip,
-    Legend,
-    Filler
-)
+ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Tooltip, Legend, Filler)
+
+const preferences = usePreferencesStore()
 
 const props = defineProps<{
     chartData: LineChartData
@@ -32,8 +28,9 @@ const data = {
         {
             label: props.chartData.label,
             data: props.chartData.data,
-            borderColor: '#3b82f6', // (blue-500)
-            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+            borderColor: CHART_COLORS.primary,
+            backgroundColor: 'rgba(6, 181, 123, 0.12)',
+            pointBackgroundColor: CHART_COLORS.primary,
             fill: true,
             tension: 0.35,
             pointRadius: 2,
@@ -41,38 +38,47 @@ const data = {
     ],
 }
 
-const options = {
-    responsive: true,
-    maintainAspectRatio: false,
-    plugins: {
-        legend: {
-            display: false,
-        },
-    },
-    scales: {
-        x: {
-            title: {
-                display: props.chartData?.titleX !== undefined,
-                text: props.chartData?.titleX ?? "",
-            },
-            grid: {
+const options = computed(() => {
+    const frame = chartFrameColors(preferences.isDark)
+    return {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
                 display: false,
             },
         },
-        y: {
-            title: {
-                display: props.chartData?.titleY !== undefined,
-                text: props.chartData?.titleY ?? "",
+        scales: {
+            x: {
+                title: {
+                    display: props.chartData?.titleX !== undefined,
+                    text: props.chartData?.titleX ?? '',
+                },
+                grid: {
+                    display: false,
+                },
+                ticks: {
+                    color: frame.text,
+                },
             },
-            beginAtZero: props.chartData?.beginAtZero ?? true,
-            grid: {
-                color: '#f3f4f6',
+            y: {
+                title: {
+                    display: props.chartData?.titleY !== undefined,
+                    text: props.chartData?.titleY ?? '',
+                },
+                beginAtZero: props.chartData?.beginAtZero ?? true,
+                grid: {
+                    color: frame.grid,
+                },
+                ticks: {
+                    color: frame.text,
+                },
             },
         },
-    },
-}
+    }
+})
 </script>
 
 <template>
-    <Line :data="data" :options="options" />
+    <Line :key="String(preferences.isDark)" :data="data" :options="options" />
 </template>

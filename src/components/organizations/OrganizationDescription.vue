@@ -1,12 +1,17 @@
 <template>
     <div class="page">
-        <h2>Organization Details</h2>
-        <Button
-            class="mr-3 mb-3 h-8"
-            label="Explore Virtual Blockchain"
-            icon="pi pi-link"
-            @click="navigation.virtualBlockchain(orgHash)"
-        />
+        <PageHeader
+            :title="organization?.name || 'Organization'"
+            :hash="orgHash"
+            :crumbs="[{ label: 'Organizations', to: routes.organizations() }, { label: shortenHash(orgHash, 6, 4), mono: true }]"
+        >
+            <template #badge><span class="type-badge t-organization">Organization</span></template>
+            <template #actions>
+                <RouterLink :to="routes.virtualBlockchain(orgHash)" class="link-button">
+                    <i class="pi pi-link" aria-hidden="true"></i>Virtual blockchain
+                </RouterLink>
+            </template>
+        </PageHeader>
 
         <div v-if="loading" class="loading">
             <div class="spinner"></div>
@@ -16,10 +21,6 @@
         <div v-if="organization !== null && !loading">
             <div class="details-card">
                 <div class="cards-grid">
-                    <div class="detail-section">
-                        <h3>Hash</h3>
-                        <p class="font-mono">{{ organization.hash }}</p>
-                    </div>
                     <div class="detail-section">
                         <h3>Name</h3>
                         <p>{{ organization.name }}</p>
@@ -31,20 +32,12 @@
                     <div class="detail-section">
                         <h3>Website</h3>
                         <p v-if="!organization.website">{{ 'No website provided' }}</p>
-                        <a v-else :href="organization.website" target="_blank">{{
-                            organization.website
-                        }}</a>
+                        <a v-else :href="organization.website" target="_blank" rel="noopener noreferrer">{{ organization.website }} <i class="pi pi-external-link ext-icon" aria-hidden="true"></i></a>
                     </div>
                     <div class="detail-section">
                         <h3>Account</h3>
-                        <p class="font-mono">
-                            <a
-                                @click.stop="navigation.account(organization!.accountId)"
-                                class="cursor-pointer"
-                                type="button"
-                            >
-                                {{ organization.accountId }}
-                            </a>
+                        <p class="mono">
+                            <RouterLink :to="routes.account(organization.accountId)" class="entity-link">{{ organization.accountId }}</RouterLink>
                         </p>
                     </div>
                 </div>
@@ -68,16 +61,16 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
-import Button from 'primevue/button'
 import * as api from "@/indexer-sdk/indexer-api"
-import { useNavigation } from '@/router/navigation'
+import { routes } from '@/router/navigation'
+import PageHeader from '@/components/utils/PageHeader.vue'
+import { shortenHash } from '@/utils/shortenHash'
 import OrganizationCertificateCard from "./OrganizationCertificateCard.vue"
 import {
     decodeOrganizationCertificate,
     type OrganizationCertificateView,
 } from "@/utils/organizationCertificates"
 
-const navigation = useNavigation();
 
 const route = useRoute()
 const orgHash = route.params.organizationId as string

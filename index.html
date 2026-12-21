@@ -1,10 +1,23 @@
 <!DOCTYPE html>
-<html lang="">
+<html lang="en">
   <head>
     <meta charset="UTF-8">
-    <link data-rh="true" rel="icon" href="/carmentis-logo-color.png">
+    <link rel="icon" type="image/svg+xml" href="/carmentis-logo.svg">
+    <link rel="alternate icon" href="/carmentis-logo-color.png">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
     <title>Carmentis Explorer</title>
+    <script>
+      // Applies the theme before the first paint to avoid a light flash in dark mode.
+      // The key and values must match src/stores/preferences.ts.
+      (function () {
+        try {
+          var mode = localStorage.getItem('carmentis-explorer-theme') || 'system';
+          var dark = mode === 'dark' || (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (dark) document.documentElement.classList.add('dark');
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="app"></div>

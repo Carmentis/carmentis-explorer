@@ -17,9 +17,8 @@ import {
     Utils,
     ProviderFactory,
 } from "@cmts-dev/carmentis-sdk-core"
-import { useNavigation } from '@/router/navigation'
+import { routes } from '@/router/navigation'
 
-const navigation = useNavigation();
 
 const PENDING = 0;
 const INVALID = 1;
@@ -271,13 +270,13 @@ function shuffleNodeList(list: ValidatorNodeDto[]) {
                         <h4>Crossed-checked against</h4>
                         <div v-for="(node) in verifierList">
                             <p>
-                                <i v-if="node.status === MATCH" class="pi pi-check-circle mr-1 text-green-500"></i>
-                                <i v-else-if="node.status === MISMATCH" class="pi pi-times-circle mr-1 text-red-500"></i>
-                                <i v-else-if="node.status === PENDING" class="pi pi-wifi mr-1 text-gray-500"></i>
-                                <i v-else class="pi pi-exclamation-triangle mr-1 text-gray-500"></i>
+                                <i v-if="node.status === MATCH" class="pi pi-check-circle mr-1 text-success"></i>
+                                <i v-else-if="node.status === MISMATCH" class="pi pi-times-circle mr-1 text-danger"></i>
+                                <i v-else-if="node.status === PENDING" class="pi pi-wifi mr-1 text-fg-3"></i>
+                                <i v-else class="pi pi-exclamation-triangle mr-1 text-fg-3"></i>
                                 {{ node.url }}
                                 <span v-if="node.vbId !== ''">
-                                    (<a class="cursor-pointer" @click.stop="navigation.node(node.vbId)">see node page</a>)
+                                    (<RouterLink :to="routes.node(node.vbId)">see node page</RouterLink>)
                                 </span>
                             </p>
                         </div>

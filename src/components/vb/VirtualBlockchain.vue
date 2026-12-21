@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
-import { VB_NAME } from '@cmts-dev/carmentis-sdk-core'
-import ProgressSpinner from 'primevue/progressspinner'
+import { VB_NAME, VirtualBlockchainType } from '@cmts-dev/carmentis-sdk-core'
 import * as api from "@/indexer-sdk/indexer-api";
-import { useNavigation } from '@/router/navigation'
-
-const navigation = useNavigation();
+import { routes } from '@/router/navigation'
+import PageHeader from '@/components/utils/PageHeader.vue'
+import { shortenHash } from '@/utils/shortenHash'
+import { vbTypeInfo } from '@/utils/vbTypes'
 
 interface MicroblockData {
     hash: string
@@ -28,9 +28,26 @@ const vbId = ref(route.params.vbId as string)
 const vbData = ref<VirtualBlockchainData | null>(null)
 const loading = ref(true)
 
+// page of the entity that owns this virtual blockchain
+const entityRoute = computed(() => {
+    const id = vbId.value
+    switch (vbData.value?.type) {
+        case VirtualBlockchainType.ACCOUNT_VIRTUAL_BLOCKCHAIN:
+            return { to: routes.account(id), label: 'Account', icon: 'pi pi-user' }
+        case VirtualBlockchainType.ORGANIZATION_VIRTUAL_BLOCKCHAIN:
+            return { to: routes.organization(id), label: 'Organization', icon: 'pi pi-building' }
+        case VirtualBlockchainType.NODE_VIRTUAL_BLOCKCHAIN:
+            return { to: routes.node(id), label: 'Node', icon: 'pi pi-server' }
+        case VirtualBlockchainType.APPLICATION_VIRTUAL_BLOCKCHAIN:
+            return { to: routes.application(id), label: 'Application', icon: 'pi pi-th-large' }
+        default:
+            return null
+    }
+})
+
 const formatDate = (timestampInSeconds: number): string => {
     const date = new Date(timestampInSeconds * 1000)
-    return date.toLocaleDateString()
+    return date.toLocaleDateString('en-US')
 }
 
 const getDaysRemaining = (dayNumber: number): number | null => {
@@ -79,25 +96,32 @@ onMounted(async () => {
 
 <template>
     <div class="page">
-        <h2>Virtual Blockchain Details</h2>
+        <PageHeader
+            title="Virtual blockchain"
+            :hash="vbId"
+            :crumbs="[{ label: 'Virtual blockchains', to: routes.virtualBlockchains() }, { label: shortenHash(vbId, 6, 4), mono: true }]"
+        >
+            <template v-if="vbData" #badge>
+                <span class="type-badge" :class="vbTypeInfo(vbData.type).badge">{{ vbTypeInfo(vbData.type).label }}</span>
+            </template>
+            <template v-if="vbData && entityRoute" #actions>
+                <RouterLink :to="entityRoute.to" class="link-button">
+                    <i :class="entityRoute.icon" aria-hidden="true"></i>{{ entityRoute.label }}
+                </RouterLink>
+            </template>
+        </PageHeader>
 
         <div v-if="loading" class="loading">
-            <ProgressSpinner />
+            <div class="spinner"></div>
             <p>Loading virtual blockchain...</p>
         </div>
 
         <div v-if="vbData && !loading" class="details-container">
-            <!-- Virtual Blockchain Info -->
             <div class="details-card">
-                <h3>General Information</h3>
                 <div class="cards-grid">
                     <div class="detail-section">
-                        <h4>Identifier</h4>
-                        <p class="font-mono">{{ vbData.identifier }}</p>
-                    </div>
-                    <div class="detail-section">
                         <h4>Height</h4>
-                        <p>{{ vbData.height }}</p>
+                        <p class="num">{{ vbData.height }}</p>
                     </div>
                     <div class="detail-section">
                         <h4>Type</h4>
@@ -105,15 +129,15 @@ onMounted(async () => {
                     </div>
                     <div class="detail-section">
                         <h4>Creation</h4>
-                        <p>{{ formatDate(vbData.creationTimestamp) }}</p>
+                        <p class="num">{{ formatDate(vbData.creationTimestamp) }}</p>
                     </div>
                     <div class="detail-section">
                         <h4>Last modification</h4>
-                        <p>{{ formatDate(vbData.modificationTimestamp) }}</p>
+                        <p class="num">{{ formatDate(vbData.modificationTimestamp) }}</p>
                     </div>
                     <div class="detail-section">
                         <h4>Expiration</h4>
-                        <p>
+                        <p class="num">
                             {{ vbData.expirationTimestamp !== 0
                                 ? formatDate(vbData.expirationTimestamp)
                                 : 'No expiration' }}
@@ -127,22 +151,19 @@ onMounted(async () => {
                 </div>
             </div>
 
-            <!-- Microblocks List -->
-            <div class="details-card">
-                <h3>Microblocks ({{ vbData.height }})</h3>
-                <div v-if="vbData.microblockData.length > 0" class="microblocks-list">
-                    <div
-                        v-for="({hash, height}) in vbData.microblockData"
-                        :key="height"
-                        class="microblock-item"
-                        @click.stop="navigation.microblock(hash)"
-                    >
-                        <h5>Microblock #{{ height }}</h5>
-                        <p class="font-mono">{{ hash }}</p>
-                    </div>
-                </div>
+            <section class="details-card list-card">
+                <h3>Microblocks <span class="count">· {{ vbData.height }}</span></h3>
+                <ul v-if="vbData.microblockData.length > 0" class="microblocks-list">
+                    <li v-for="({ hash, height }) in vbData.microblockData" :key="height">
+                        <RouterLink :to="routes.microblock(hash)" class="microblock-item">
+                            <span class="mb-height num">#{{ height }}</span>
+                            <span class="mono mb-hash">{{ hash }}</span>
+                            <i class="pi pi-chevron-right" aria-hidden="true"></i>
+                        </RouterLink>
+                    </li>
+                </ul>
                 <p v-else class="empty">No microblocks in this virtual blockchain</p>
-            </div>
+            </section>
         </div>
 
         <p v-else-if="!loading" class="empty">Virtual blockchain not found.</p>
@@ -150,58 +171,73 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-.details-container {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-xl);
+.count {
+    color: var(--fg-3);
+    font-weight: 500;
+}
+
+.list-card {
+    padding-bottom: 8px;
 }
 
 .microblocks-list {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-md);
-    margin-top: var(--spacing-md);
+    margin: 0 -20px;
+    border-top: 1px solid var(--line);
 }
 
 .microblock-item {
-    padding: var(--spacing-md);
-    background: var(--p-surface-50);
-    border-radius: var(--p-border-radius);
-    border: 1px solid var(--p-surface-200);
-    cursor: pointer;
-    transition: all 0.2s ease;
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--line);
+    color: var(--fg-2);
+    transition: background-color 0.15s ease;
+}
+
+li:last-child .microblock-item {
+    border-bottom: 0;
 }
 
 .microblock-item:hover {
-    background: var(--p-surface-100);
-    border-color: var(--p-sky-400);
-    transform: translateY(-1px);
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    background: var(--surface-muted);
+    text-decoration: none;
+    color: var(--fg-2);
 }
 
-.microblock-item h5 {
-    margin: 0 0 var(--spacing-sm) 0;
-    font-size: var(--font-size-sm);
+.mb-height {
     font-weight: 600;
-    color: var(--p-sky-500);
+    color: var(--fg);
 }
 
-.microblock-item p {
-    margin: var(--spacing-xs) 0;
-    word-break: break-all;
+.mb-hash {
+    color: var(--accent);
+    font-size: 0.75rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    word-break: normal;
 }
 
-.loading {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--spacing-md);
-    padding: var(--spacing-2xl);
+.microblock-item .pi {
+    font-size: 0.75rem;
+    color: var(--fg-3);
 }
 
 .days-remaining {
     margin-top: var(--spacing-xs);
-    font-style: italic;
-    color: var(--p-text-muted-color);
+    color: var(--fg-3);
+}
+
+@media (max-width: 767px) {
+    .microblocks-list {
+        margin: 0 -16px;
+    }
+
+    .microblock-item {
+        grid-template-columns: 48px minmax(0, 1fr) auto;
+        padding: 12px 16px;
+    }
 }
 </style>

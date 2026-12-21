@@ -1,144 +1,63 @@
 <template>
-    <div class="statistics-page">
-        <!-- Header -->
-        <div class="mb-8">
-            <h2>Statistics</h2>
-            <p>Blockchain metrics and historical trends</p>
-        </div>
+    <div class="page">
+        <PageHeader title="Statistics" subtitle="Blockchain metrics and historical trends" />
 
         <div v-if="loading" class="loading">
             <div class="spinner"></div>
             <p>Loading statistics...</p>
         </div>
 
-        <!-- KPI Cards -->
-        <div v-else>
-            <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden mb-8">
-                <div class="px-6 py-3 bg-gray-50 border-b border-gray-200">
-                    <span class="font-bold">Blockchain Metrics</span>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-5 divide-y md:divide-y-0 md:divide-x divide-gray-200">
-                    <!-- Row 1 -->
-                    <div class="px-6 py-4">
-                        <div class="text-xs text-gray-500 uppercase tracking-wider mb-2">
-                            Blocks
-                        </div>
-                        <div class="text-xl font-semibold text-gray-900">
-                            <NumberDisplay :value="stats.blockCount" />
-                        </div>
-                    </div>
-
-                    <div class="px-6 py-4">
-                        <div class="text-xs text-gray-500 uppercase tracking-wider mb-2">
-                            Virtual Blockchains (total)
-                        </div>
-                        <div class="text-xl font-semibold text-gray-900">
-                            <NumberDisplay :value="stats.vbCount" />
-                        </div>
-                    </div>
-
-                    <div class="px-6 py-4">
-                        <div class="text-xs text-gray-500 uppercase tracking-wider mb-2">
-                            Virtual Blockchains (24h)
-                        </div>
-                        <div class="text-xl font-semibold text-gray-900">
-                            <NumberDisplay :value="stats.vbCount24h" />
-                        </div>
-                    </div>
-
-                    <div class="px-6 py-4">
-                        <div class="text-xs text-gray-500 uppercase tracking-wider mb-2">
-                            Microblocks (total)
-                        </div>
-                        <div class="text-xl font-semibold text-gray-900">
-                            <NumberDisplay :value="stats.mbCount" />
-                        </div>
-                    </div>
-
-                    <div class="px-6 py-4">
-                        <div class="text-xs text-gray-500 uppercase tracking-wider mb-2">
-                            Microblocks (24h)
-                        </div>
-                        <div class="text-xl font-semibold text-gray-900">
-                            <NumberDisplay :value="stats.mbCount24h" />
-                        </div>
-                    </div>
-
-                    <!-- Row 2 -->
-                    <div class="px-6 py-4 border-t border-gray-200">
-                        <div class="text-xs text-gray-500 uppercase tracking-wider mb-2">
-                            Accounts
-                        </div>
-                        <div class="text-xl font-semibold text-gray-900">
-                            <NumberDisplay :value="stats.vbTypeCount[VirtualBlockchainType.ACCOUNT_VIRTUAL_BLOCKCHAIN]" />
-                        </div>
-                    </div>
-
-                    <div class="px-6 py-4 border-t border-gray-200">
-                        <div class="text-xs text-gray-500 uppercase tracking-wider mb-2">
-                            Organizations
-                        </div>
-                        <div class="text-xl font-semibold text-gray-900">
-                            <NumberDisplay :value="stats.vbTypeCount[VirtualBlockchainType.ORGANIZATION_VIRTUAL_BLOCKCHAIN]" />
-                        </div>
-                    </div>
-
-                    <div class="px-6 py-4 border-t border-gray-200">
-                        <div class="text-xs text-gray-500 uppercase tracking-wider mb-2">
-                            Nodes
-                        </div>
-                        <div class="text-xl font-semibold text-gray-900">
-                            <NumberDisplay :value="stats.vbTypeCount[VirtualBlockchainType.NODE_VIRTUAL_BLOCKCHAIN]" />
-                        </div>
-                    </div>
-
-                    <div class="px-6 py-4 border-t border-gray-200">
-                        <div class="text-xs text-gray-500 uppercase tracking-wider mb-2">
-                            Applications
-                        </div>
-                        <div class="text-xl font-semibold text-gray-900">
-                            <NumberDisplay :value="stats.vbTypeCount[VirtualBlockchainType.APPLICATION_VIRTUAL_BLOCKCHAIN]" />
-                        </div>
-                    </div>
-
-                    <div class="px-6 py-4 border-t border-gray-200">
-                        <div class="text-xs text-gray-500 uppercase tracking-wider mb-2">
-                            Application Ledgers
-                        </div>
-                        <div class="text-xl font-semibold text-gray-900">
-                            <NumberDisplay :value="stats.vbTypeCount[VirtualBlockchainType.APP_LEDGER_VIRTUAL_BLOCKCHAIN]" />
-                        </div>
-                    </div>
-                </div>
+        <template v-else>
+            <h2 class="group-title">Activity</h2>
+            <div class="kpi-grid">
+                <KpiTile label="Blocks"><NumberDisplay :value="stats.blockCount" /></KpiTile>
+                <KpiTile label="Virtual blockchains"><NumberDisplay :value="stats.vbCount" /></KpiTile>
+                <KpiTile label="Virtual blockchains (24h)"><NumberDisplay :value="stats.vbCount24h" /></KpiTile>
+                <KpiTile label="Microblocks"><NumberDisplay :value="stats.mbCount" /></KpiTile>
+                <KpiTile label="Microblocks (24h)"><NumberDisplay :value="stats.mbCount24h" /></KpiTile>
             </div>
 
-            <!-- Charts -->
-            <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+            <h2 class="group-title">Virtual blockchains by type</h2>
+            <div class="kpi-grid">
+                <KpiTile label="Accounts">
+                    <RouterLink :to="routes.accounts()" class="kpi-link"><NumberDisplay :value="stats.vbTypeCount[VirtualBlockchainType.ACCOUNT_VIRTUAL_BLOCKCHAIN]" /></RouterLink>
+                </KpiTile>
+                <KpiTile label="Organizations">
+                    <RouterLink :to="routes.organizations()" class="kpi-link"><NumberDisplay :value="stats.vbTypeCount[VirtualBlockchainType.ORGANIZATION_VIRTUAL_BLOCKCHAIN]" /></RouterLink>
+                </KpiTile>
+                <KpiTile label="Nodes">
+                    <RouterLink :to="routes.nodes()" class="kpi-link"><NumberDisplay :value="stats.vbTypeCount[VirtualBlockchainType.NODE_VIRTUAL_BLOCKCHAIN]" /></RouterLink>
+                </KpiTile>
+                <KpiTile label="Applications">
+                    <RouterLink :to="routes.applications()" class="kpi-link"><NumberDisplay :value="stats.vbTypeCount[VirtualBlockchainType.APPLICATION_VIRTUAL_BLOCKCHAIN]" /></RouterLink>
+                </KpiTile>
+                <KpiTile label="Application ledgers">
+                    <NumberDisplay :value="stats.vbTypeCount[VirtualBlockchainType.APP_LEDGER_VIRTUAL_BLOCKCHAIN]" />
+                </KpiTile>
+            </div>
 
-                <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-                    <div class="px-6 py-3 bg-gray-50 border-b border-gray-200 font-bold">
-                        Microblocks per Hour
-                    </div>
-                    <div class="p-6 h-96">
+            <div class="charts">
+                <section class="panel">
+                    <h2 class="panel-head">Microblocks per hour</h2>
+                    <div class="panel-body h-80">
                         <LineChart :chartData="stats.mbChart" />
                     </div>
-                </div>
-
-                <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-                    <div class="px-6 py-3 bg-gray-50 border-b border-gray-200 font-bold">
-                        Virtual Blockchains per Day
-                    </div>
-                    <div class="p-6 h-96">
+                </section>
+                <section class="panel">
+                    <h2 class="panel-head">Virtual blockchains per day</h2>
+                    <div class="panel-body h-80">
                         <LineChart :chartData="stats.vbChart" />
                     </div>
-                </div>
+                </section>
             </div>
-        </div>
+        </template>
     </div>
 </template>
 
 <script setup lang="ts">
+import PageHeader from '@/components/utils/PageHeader.vue'
+import KpiTile from '@/components/home/KpiTile.vue'
+import { routes } from '@/router/navigation'
 import { ref, onMounted } from 'vue'
 import LineChart from '@/components/charts/LineChart.vue'
 import { type LineChartData } from '@/components/charts/ChartData'
@@ -234,3 +153,49 @@ onMounted(async () => {
     }
 })
 </script>
+<style scoped>
+.group-title {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--fg-3);
+    margin: 0 0 10px;
+}
+
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.kpi-link {
+    color: inherit;
+}
+
+.kpi-link:hover {
+    color: var(--accent);
+}
+
+.charts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+@media (max-width: 1100px) {
+    .kpi-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .charts {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 767px) {
+    .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+}
+</style>

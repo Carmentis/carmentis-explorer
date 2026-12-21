@@ -1,8 +1,17 @@
 <template>
     <div class="page">
-        <div class="flex justify-between items-center">
-            <h2>Operation Details</h2>
-        </div>
+        <PageHeader
+            :title="operation ? operation.type : 'Operation'"
+            :crumbs="[
+                { label: 'Account history', to: '/account-history' },
+                { label: shortenHash(accountId, 6, 4), to: routes.accountHistory(accountId), mono: true },
+                { label: 'Operation' },
+            ]"
+        >
+            <template v-if="operation" #badge>
+                <span class="type-badge" :class="operation.incoming ? 't-account' : 't-node'">{{ operation.incoming ? 'Incoming' : 'Outgoing' }}</span>
+            </template>
+        </PageHeader>
         <div v-if="loading" class="loading">
             <div class="spinner"></div>
             <p>Loading operation details...</p>
@@ -11,20 +20,19 @@
         <div v-if="operation && !loading" class="details-card">
             <div class="cards-grid">
                 <div class="detail-section">
-                    <h3>Account ID</h3>
-                    <p class="mono">{{ operation.accountId }}</p>
+                    <h3>Account</h3>
+                    <p class="mono"><RouterLink :to="routes.account(operation.accountId)" class="entity-link">{{ operation.accountId }}</RouterLink></p>
                 </div>
                 <div class="detail-section">
-                    <h3>Linked account ID</h3>
-                    <p class="mono">{{ operation.linkedAccountId }}</p>
+                    <h3>Linked account</h3>
+                    <p class="mono">
+                        <RouterLink v-if="operation.linkedAccountId" :to="routes.account(operation.linkedAccountId)" class="entity-link">{{ operation.linkedAccountId }}</RouterLink>
+                        <span v-else>-</span>
+                    </p>
                 </div>
                 <div class="detail-section">
                     <h3>Time</h3>
-                    {{ formatDate(operation.timestamp) }}
-                </div>
-                <div class="detail-section">
-                    <h3>Type</h3>
-                    {{ operation.type }}
+                    <p class="num">{{ formatDate(operation.timestamp) }}</p>
                 </div>
                 <div class="detail-section">
                     <h3>Amount</h3>
@@ -32,7 +40,7 @@
                 </div>
                 <div class="detail-section">
                     <h3>Public reference</h3>
-                    {{ operation.publicReference }}
+                    <p>{{ operation.publicReference || '-' }}</p>
                 </div>
             </div>
         </div>
@@ -47,6 +55,9 @@ import { useRoute } from 'vue-router'
 import * as api from "@/indexer-sdk/indexer-api";
 import { formatDate } from '@/utils/formatTime'
 import PriceDisplay from "@/components/utils/PriceDisplay.vue"
+import PageHeader from '@/components/utils/PageHeader.vue'
+import { routes } from '@/router/navigation'
+import { shortenHash } from '@/utils/shortenHash'
 import { CMTSToken, BK_NAMES, BK_PLUS } from '@cmts-dev/carmentis-sdk-core'
 
 const route = useRoute()

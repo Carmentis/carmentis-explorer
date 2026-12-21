@@ -90,7 +90,7 @@ function formatParts(value: number, currency?: string) {
 
 <style scoped>
 .fiat-price {
-    color: var(--color-text-secondary);
+    color: var(--fg-2);
     font-size: 0.9em;
 }
 .decimals {

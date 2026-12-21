@@ -1,6 +1,6 @@
 <template>
     <div class="page">
-        <h2>Organizations</h2>
+        <PageHeader title="Organizations" subtitle="Organizations registered on the network" />
 
         <DataTable
             :value="organizations"
@@ -12,27 +12,29 @@
             :first="pagination.first"
             :totalRecords="pagination.totalRecords"
             @page="pagination.newPage"
-            stripedRows
-            showGridlines
-            selectionMode="single"
+            rowHover
             @row-click="onRowClick"
             class="clickable-table"
         >
             <template #empty>
-                <div class="empty-state">No organizations found.</div>
+                <div class="empty">No organizations found.</div>
             </template>
             <template #loading>
                 <ProgressSpinner />
             </template>
             <Column v-if="minWidth(1000)" field="hash" header="ID">
                 <template #body="{ data }">
-                    <span class="mono-cell font-mono" :title="data.hash">{{ shortenHash(data.hash) }}</span>
+                    <span class="mono-cell" :title="data.hash">{{ shortenHash(data.hash) }}</span>
                 </template>
             </Column>
-            <Column field="name" header="Name" />
+            <Column field="name" header="Name">
+                <template #body="{ data }">
+                    <RouterLink :to="routes.organization(data.hash)" class="entity-link">{{ data.name }}</RouterLink>
+                </template>
+            </Column>
             <Column field="country" header="Country">
                 <template #body="{ data }">
-                    <span class="mono-cell">{{ data.country }}</span>
+                    <span>{{ data.country }}</span>
                 </template>
             </Column>
             <Column field="city" header="City" />
@@ -50,7 +52,8 @@ import type { DataTableRowClickEvent } from 'primevue/datatable';
 import Column from 'primevue/column'
 import ProgressSpinner from 'primevue/progressspinner'
 import * as api from "@/indexer-sdk/indexer-api";
-import { useNavigation } from '@/router/navigation'
+import { useNavigation, routes, isPlainRowClick } from '@/router/navigation'
+import PageHeader from '@/components/utils/PageHeader.vue'
 import { usePagination } from '@/utils/pagination'
 
 const navigation = useNavigation();
@@ -67,7 +70,9 @@ export interface Organization {
 }
 
 const onRowClick = (event: DataTableRowClickEvent) => {
-    navigation.organization(event.data.hash)
+    if (isPlainRowClick(event.originalEvent)) {
+        navigation.organization(event.data.hash)
+    }
 }
 
 onMounted(async () => {

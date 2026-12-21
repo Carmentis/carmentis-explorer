@@ -41,7 +41,7 @@ const icon = computed(() => {
 });
 
 const severity = computed(() => {
-    if (!open.value) return undefined;
+    if (!open.value) return 'secondary';
     return status.value === 'failed' ? 'danger' : 'success';
 });
 
@@ -79,6 +79,7 @@ onBeforeUnmount(() => clearTimeout(timer));
                 class="copyable__btn"
                 :class="{ 'copyable__btn--open': open }"
                 :severity="severity"
+                :outlined="!open"
                 :aria-label="idleLabel"
                 :title="idleLabel"
                 @click.stop="copy"
@@ -120,10 +121,13 @@ onBeforeUnmount(() => clearTimeout(timer));
     min-width: 0;
     padding: 0.375rem 0.5rem;
     border-radius: 6px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
     font-variant-ligatures: none;
-    color: var(--p-text-color, #334155);
-    background: var(--p-content-hover-background, #f1f5f9);
+    font-feature-settings: "zero";
+    color: var(--fg);
+    background: var(--surface-muted);
+    border: 1px solid var(--line);
     /* Only matters if head/tail are large */
     white-space: normal;
     overflow-wrap: anywhere;
@@ -132,8 +136,8 @@ onBeforeUnmount(() => clearTimeout(timer));
 .copyable__slot {
     position: relative;
     flex-shrink: 0;
-    width: 2rem;
-    height: 2rem;
+    width: 1.75rem;
+    height: 1.75rem;
 }
 
 /* Two classes to win over PrimeVue's own .p-button rules */
@@ -143,11 +147,11 @@ onBeforeUnmount(() => clearTimeout(timer));
     left: 0;
     justify-content: flex-start;
     width: max-content;
-    min-width: 2rem;
-    height: 2rem;
+    min-width: 1.75rem;
+    height: 1.75rem;
     padding: 0 calc(0.5rem - 1px); /* 1px border on each side */
     gap: 0;
-    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    font-family: var(--font-sans);
     font-size: inherit;
     font-weight: 500;
     line-height: inherit;
@@ -162,6 +166,7 @@ onBeforeUnmount(() => clearTimeout(timer));
 .copyable__icon {
     flex-shrink: 0;
     width: 1rem;
+    font-size: 0.8125rem;
 }
 
 /* 0fr -> 1fr animates to the natural width of the text */

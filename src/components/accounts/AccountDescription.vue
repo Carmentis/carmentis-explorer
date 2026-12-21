@@ -1,41 +1,27 @@
 <template>
     <div class="page">
-        <h2>Account Details</h2>
-        <Button
-            class="mr-3 mb-3 h-8"
-            icon="pi pi-chart-line"
-            label="See account history"
-            @click="navigation.accountHistory(accountHash)"
-        />
-        <Button
-            class="mr-3 mb-3 h-8"
-            icon="pi pi-link"
-            :disabled="accountObject?.isSpecial"
-            label="Explore Virtual Blockchain"
-            @click="navigation.virtualBlockchain(accountHash)"
-        />
-        <Button
-            class="mr-3 mb-3 h-8"
-            icon="pi pi-check-circle"
-            label="Account Proof"
-            @click="showProof()"
-        />
+        <PageHeader title="Account" :hash="accountHash" :crumbs="[{ label: 'Accounts', to: routes.accounts() }, { label: shortenHash(accountHash, 6, 4), mono: true }]">
+            <template v-if="accountObject" #badge>
+                <span class="type-badge t-account">{{ accountObject.type }}</span>
+            </template>
+            <template #actions>
+                <RouterLink :to="routes.accountHistory(accountHash)" class="link-button">
+                    <i class="pi pi-history" aria-hidden="true"></i>History
+                </RouterLink>
+                <RouterLink v-if="!accountObject?.isSpecial" :to="routes.virtualBlockchain(accountHash)" class="link-button">
+                    <i class="pi pi-link" aria-hidden="true"></i>Virtual blockchain
+                </RouterLink>
+                <Button icon="pi pi-verified" label="Get proof" size="small" @click="showProof()" />
+            </template>
+        </PageHeader>
         <div v-if="loading" class="loading">
             <div class="spinner"></div>
             <p>Loading account details...</p>
         </div>
 
         <div v-if="accountObject && !loading">
-            <div class="details-card mb-8">
+            <div class="details-card mb-5">
                 <div class="cards-grid">
-                    <div class="detail-section">
-                        <h3>Hash</h3>
-                        <p class="font-mono">{{ accountObject.hash }}</p>
-                    </div>
-                    <div class="detail-section">
-                        <h3>Type</h3>
-                        {{ accountObject.type }}
-                    </div>
                     <div class="detail-section">
                         <h3>Public Key</h3>
                         <p v-if="accountObject.isSpecial">(none)</p>
@@ -64,14 +50,14 @@
                 </div>
             </div>
 
-            <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-                <div class="px-6 py-3 bg-gray-50 border-b border-gray-200 font-bold">
-                    Balance Evolution {{ `(last ${stats.balanceChart.data.length} operation${stats.balanceChart.data.length === 1 ? "" : "s"})` }}
-                </div>
-                <div class="p-6 h-96">
+            <section class="panel">
+                <h2 class="panel-head">
+                    Balance evolution <span class="panel-hint">last {{ stats.balanceChart.data.length }} operation{{ stats.balanceChart.data.length === 1 ? '' : 's' }}</span>
+                </h2>
+                <div class="panel-body h-80">
                     <LineChart :chart-data="stats.balanceChart" />
                 </div>
-            </div>
+            </section>
         </div>
 
         <p v-else-if="!loading" class="empty">Account not found.</p>
@@ -102,11 +88,11 @@ import {
     ACCOUNT_NAMES,
     ACCOUNT_STANDARD,
 } from '@cmts-dev/carmentis-sdk-core'
-import { useNavigation } from '@/router/navigation'
+import { routes } from '@/router/navigation'
+import PageHeader from '@/components/utils/PageHeader.vue'
+import { shortenHash } from '@/utils/shortenHash'
 import PriceDisplay from "@/components/utils/PriceDisplay.vue"
 import AbbreviatedValue from '../utils/AbbreviatedValue.vue'
-
-const navigation = useNavigation();
 
 const route = useRoute()
 const accountHash = route.params.accountId as string

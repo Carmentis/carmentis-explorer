@@ -23,7 +23,21 @@ const parts = computed(() => {
 
 <template>
     <span>
-        {{ parts.integer }}.<span class="text-sm">{{ parts.decimal }}</span>
-        <span class="ml-1 text-xs text-gray-500">{{ unit }}</span>
+        {{ parts.integer }}.<span class="decimals">{{ parts.decimal }}</span>
+        <span v-if="unit" class="unit">{{ unit }}</span>
     </span>
 </template>
+
+<style scoped>
+/* sizes relative to the surrounding text, so the amount scales in big KPI values as in small hints */
+.decimals {
+    font-size: 0.75em;
+}
+
+.unit {
+    margin-left: 0.25rem;
+    font-size: max(0.6em, 0.7rem);
+    font-weight: 500;
+    color: var(--fg-3);
+}
+</style>

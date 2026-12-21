@@ -1,8 +1,8 @@
 <template>
     <div class="page">
-        <h2>Last updated Virtual Blockchains</h2>
+        <PageHeader title="Virtual blockchains" subtitle="All virtual blockchains, by type" />
         <SelectButton
-            class="mb-3"
+            class="mb-4"
             v-model="vbType"
             :options="vbOptions"
             optionLabel="label"
@@ -20,40 +20,39 @@
             :first="pagination.first"
             :totalRecords="pagination.totalRecords"
             @page="pagination.newPage"
-            stripedRows
-            showGridlines
-            selectionMode="single"
+            rowHover
             @row-click="onRowClick"
             class="clickable-table"
         >
             <template #empty>
-                <div class="empty-state">No virtual blockchains found.</div>
+                <div class="empty">No virtual blockchains found.</div>
             </template>
             <template #loading>
                 <ProgressSpinner />
             </template>
-            <Column v-if="minWidth(1000)" field="hash" header="ID">
+            <Column field="hash" header="ID">
                 <template #body="{ data }">
-                    <span class="mono-cell font-mono" :title="data.id">{{ shortenHash(data.id) }}</span>
+                    <RouterLink :to="routes.virtualBlockchain(data.id)" class="mono-cell entity-link" :title="data.id">
+                        {{ minWidth(768) ? shortenHash(data.id) : shortenHash(data.id, 6, 4) }}
+                    </RouterLink>
                 </template>
             </Column>
-            <Column field="type" header="Type" />
-            <Column field="height" header="Height" />
+            <Column field="type" header="Type">
+                <template #body="{ data }">
+                    <span class="type-badge" :class="vbTypeInfo(data.typeId).badge">{{ vbTypeInfo(data.typeId).label }}</span>
+                </template>
+            </Column>
+            <Column field="height" header="Height" bodyClass="num" />
             <Column field="lastModified" header="Last modified">
                 <template #body="{ data }">
-                    <span class="mono-cell" :title="data.lastModified">{{
-                        getTimeAgo(data.lastModified)
-                    }}</span>
+                    <span class="whitespace-nowrap" :title="formatDate(data.lastModified)">{{ getTimeAgo(data.lastModified) }}</span>
                 </template>
             </Column>
-            <Column field="lastMicroblockHash" header="Last microblock">
+            <Column v-if="minWidth(1000)" field="lastMicroblockHash" header="Last microblock">
                 <template #body="{ data }">
-                    <a
-                        class="font-mono text-sm text-gray-900 truncate font-medium"
-                        @click.stop="navigation.microblock(data.lastMicroblockHash)"
-                    >
+                    <RouterLink :to="routes.microblock(data.lastMicroblockHash)" class="mono-cell text-fg" :title="data.lastMicroblockHash">
                         {{ shortenHash(data.lastMicroblockHash) }}
-                    </a>
+                    </RouterLink>
                 </template>
             </Column>
         </DataTable>
@@ -64,15 +63,17 @@
 import { ref, onMounted } from 'vue'
 import { minWidth } from '@/utils/minWidth'
 import { shortenHash } from '@/utils/shortenHash'
+import { vbTypeInfo } from '@/utils/vbTypes'
 import DataTable from 'primevue/datatable'
 import type { DataTableRowClickEvent } from 'primevue/datatable'
 import Column from 'primevue/column'
 import ProgressSpinner from 'primevue/progressspinner'
 import SelectButton from 'primevue/selectbutton'
 import { VB_NAME, VirtualBlockchainType } from '@cmts-dev/carmentis-sdk-core'
-import { getTimeAgo } from "@/utils/formatTime"
+import { getTimeAgo, formatDate } from "@/utils/formatTime"
 import * as api from '@/indexer-sdk/indexer-api'
-import { useNavigation } from '@/router/navigation'
+import { useNavigation, routes, isPlainRowClick } from '@/router/navigation'
+import PageHeader from '@/components/utils/PageHeader.vue'
 import { usePagination } from '@/utils/pagination'
 
 const navigation = useNavigation();
@@ -98,6 +99,7 @@ const vbType = ref<Number>(-1)
 export interface Vb {
     id: string
     type: string
+    typeId: number
     height: number
     lastModified: Date
     lastMicroblockHash: string
@@ -113,7 +115,9 @@ async function vbSelect(event: any) {
 }
 
 const onRowClick = (event: DataTableRowClickEvent) => {
-    navigation.virtualBlockchain(event.data.id)
+    if (isPlainRowClick(event.originalEvent)) {
+        navigation.virtualBlockchain(event.data.id)
+    }
 }
 
 async function load(type: number) {
@@ -130,6 +134,7 @@ async function load(type: number) {
             id: vb.virtualBlockchainId,
             height: vb.height,
             type: VB_NAME[vb.type],
+            typeId: vb.type,
             lastModified: new Date(vb.modificationTimestamp * 1000),
             lastMicroblockHash: vb.lastMicroblockHash,
         })

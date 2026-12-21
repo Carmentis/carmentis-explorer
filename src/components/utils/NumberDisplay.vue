@@ -5,8 +5,11 @@ const props = defineProps({
     value: Number,
 })
 
+// forced to en-US so numbers look the same whatever the browser language
+const NUMBER_FORMAT = new Intl.NumberFormat('en-US')
+
 const parts = computed(() => {
-    const formatted = Intl.NumberFormat().format(props.value);
+    const formatted = NUMBER_FORMAT.format(props.value ?? 0)
     return { formatted }
 })
 </script>

@@ -1,80 +1,76 @@
 <template>
     <div class="page">
-        <h2>Microblock Details</h2>
-        <Button
-            class="mr-3 mb-3 h-8"
-            icon="pi pi-link"
-            label="Explore Virtual Blockchain"
-            @click="navigation.virtualBlockchain(microblock.header.vbId)"
-        />
-        <Button
-            class="mr-3 mb-3 h-8"
-            icon="pi pi-check-circle"
-            label="Microblock Proof"
-            @click="showProof()"
-        />
-        <Button
-            v-if="microblock && !loading && microblock.header.height > 1"
-            class="mr-3 mb-3 h-8"
-            icon="pi pi-arrow-left"
-            label="Previous"
-            @click="navigation.microblock(microblock.header.previousHash)"
-        />
-        <Button
-            v-if="microblock && !loading && nextMicroblockHash"
-            class="mr-3 mb-3 h-8"
-            icon="pi pi-arrow-right"
-            iconPos="right"
-            label="Next"
-            @click="navigation.microblock(nextMicroblockHash)"
-        />
+        <PageHeader
+            :title="microblock ? `Microblock #${microblock.header.height}` : 'Microblock'"
+            :hash="mbHash"
+            :crumbs="crumbs"
+        >
+            <template v-if="microblock" #badge>
+                <span class="type-badge" :class="vbTypeInfo(microblock.vbType).badge">{{ vbTypeInfo(microblock.vbType).label }}</span>
+            </template>
+            <template #actions>
+                <nav v-if="microblock && !loading" class="link-group" aria-label="Microblocks of this virtual blockchain">
+                    <RouterLink
+                        v-if="microblock.header.height > 1"
+                        :to="routes.microblock(microblock.header.previousHash)"
+                        class="link-button"
+                        :title="`Previous microblock (#${microblock.header.height - 1})`"
+                    >
+                        <i class="pi pi-arrow-left" aria-hidden="true"></i>#{{ microblock.header.height - 1 }}
+                    </RouterLink>
+                    <span v-else class="link-button disabled" aria-disabled="true"><i class="pi pi-arrow-left" aria-hidden="true"></i>Previous</span>
+                    <RouterLink
+                        v-if="nextMicroblockHash"
+                        :to="routes.microblock(nextMicroblockHash)"
+                        class="link-button"
+                        :title="`Next microblock (#${microblock.header.height + 1})`"
+                    >
+                        #{{ microblock.header.height + 1 }}<i class="pi pi-arrow-right" aria-hidden="true"></i>
+                    </RouterLink>
+                    <span v-else class="link-button disabled" aria-disabled="true">Next<i class="pi pi-arrow-right" aria-hidden="true"></i></span>
+                </nav>
+                <Button icon="pi pi-verified" label="Get proof" size="small" @click="showProof()" />
+            </template>
+        </PageHeader>
 
         <div v-if="loading" class="loading">
-            <ProgressSpinner />
+            <div class="spinner"></div>
             <p>Loading microblock details...</p>
         </div>
 
         <div v-if="microblock && !loading" class="details-container">
-            <!-- Block -->
             <div class="details-card">
-                <h3>Block</h3>
                 <div class="cards-grid">
                     <div class="detail-section">
-                        <h4>Height</h4>
+                        <h4>Block</h4>
                         <p>
-                            <a class="cursor-pointer" @click.stop="navigation.blockByHeight(microblock.blockHeight)">
+                            <RouterLink :to="routes.blockByHeight(microblock.blockHeight)" class="entity-link num">
                                 {{ microblock.blockHeight }}
-                            </a>
+                            </RouterLink>
                         </p>
                     </div>
-                </div>
-            </div>
-            <!-- Microblock Header -->
-            <div class="details-card">
-                <h3>Microblock Header</h3>
-                <div class="cards-grid">
                     <div class="detail-section">
-                        <h4>Microblock Hash</h4>
-                        <p class="font-mono">{{ microblock.header.hash }}</p>
-                    </div>
-                    <div class="detail-section">
-                        <h4>Virtual Blockchain ID</h4>
-                        <p class="font-mono">
-                            <a
-                                @click.stop="navigation.virtualBlockchain(microblock.header.vbId)"
-                                class="cursor-pointer"
-                                type="button"
-                            >
+                        <h4>Virtual blockchain</h4>
+                        <p class="mono">
+                            <RouterLink :to="routes.virtualBlockchain(microblock.header.vbId)" class="entity-link">
                                 {{ microblock.header.vbId }}
-                            </a>
+                            </RouterLink>
                         </p>
+                    </div>
+                    <div class="detail-section">
+                        <h4>Height in virtual blockchain</h4>
+                        <p class="num">{{ microblock.header.height }}</p>
+                    </div>
+                    <div class="detail-section">
+                        <h4>Timestamp</h4>
+                        <p class="num">{{ formatDate(microblock.header.timestamp) }}</p>
                     </div>
                     <div class="detail-section">
                         <h4>Size</h4>
-                        {{ microblock.header.size }} bytes
+                        <p class="num">{{ microblock.header.size }} bytes</p>
                     </div>
                     <div class="detail-section">
-                        <h4>Gas Price</h4>
+                        <h4>Gas price</h4>
                         <PriceDisplay :amount="microblock.header.gasPrice" />
                     </div>
                     <div class="detail-section">
@@ -82,48 +78,37 @@
                         <PriceDisplay :amount="microblock.header.paidFees" />
                     </div>
                     <div class="detail-section">
-                        <h4>Previous Hash</h4>
-                        <p class="font-mono">
-                            <a v-if="microblock.header.height > 1"
-                                @click.stop="navigation.microblock(microblock.header.previousHash)"
-                                class="cursor-pointer"
-                                type="button"
-                            >
-                                {{ microblock.header.previousHash }}
-                            </a>
-                            <div v-else>
-                                {{ microblock.header.previousHash }}
-                            </div>
+                        <h4>Signed by</h4>
+                        <p class="mono">
+                            <RouterLink :to="routes.account(microblock.header.signer)" class="entity-link">
+                                {{ microblock.header.signer }}
+                            </RouterLink>
                         </p>
                     </div>
                     <div class="detail-section">
-                        <h4>Height</h4>
-                        <p>{{ microblock.header.height }}</p>
-                    </div>
-                    <div class="detail-section">
-                        <h4>Timestamp</h4>
-                        <p>{{ formatDate(microblock.header.timestamp) }}</p>
-                    </div>
-                    <div class="detail-section">
-                        <h4>Signed by</h4>
-                        <p class="font-mono">
-                            <a class="cursor-pointer" @click.stop="navigation.account(microblock.header.signer)">
-                                {{ microblock.header.signer }}
-                            </a>
+                        <h4>Previous hash</h4>
+                        <p class="mono">
+                            <RouterLink
+                                v-if="microblock.header.height > 1"
+                                :to="routes.microblock(microblock.header.previousHash)"
+                                class="entity-link"
+                            >
+                                {{ microblock.header.previousHash }}
+                            </RouterLink>
+                            <span v-else>{{ microblock.header.previousHash }}</span>
                         </p>
                     </div>
                     <div class="detail-section">
                         <h4>Signature</h4>
-                        <p class="font-mono">{{ microblock.header.signature }}</p>
+                        <p class="mono"><AbbreviatedValue :value="microblock.header.signature" /></p>
                     </div>
                 </div>
             </div>
 
             <!-- Microblock Body -->
             <div class="details-card">
-                <h3>Microblock Body</h3>
-                <div class="detail-section">
-                    <h4>Sections ({{ microblock.body.transactions.length }})</h4>
+                <h3>Sections <span class="count">· {{ microblock.body.transactions.length }}</span></h3>
+                <div>
                     <div v-if="microblock.body.transactions.length > 0" class="transactions-list">
                         <div
                             v-for="(tx, index) in microblock.body.transactions"
@@ -158,22 +143,24 @@
 
 <script setup lang="ts">
 import { useRoute } from 'vue-router'
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { Base64, Microblock, Utils } from '@cmts-dev/carmentis-sdk-core'
-import ProgressSpinner from 'primevue/progressspinner'
 import Button from 'primevue/button'
 import MicroblockInVirtualBlockchainSection from '@/components/vb/MicroblockInVirtualBlockchainSection.vue'
 import ProofDialog from '@/components/proofs/ProofDialog.vue'
 import { formatDate } from "@/utils/formatTime"
 import PriceDisplay from "@/components/utils/PriceDisplay.vue"
 import * as api from "@/indexer-sdk/indexer-api";
-import { useNavigation } from '@/router/navigation'
-
-const navigation = useNavigation();
+import { routes } from '@/router/navigation'
+import PageHeader, { type Crumb } from '@/components/utils/PageHeader.vue'
+import AbbreviatedValue from '@/components/utils/AbbreviatedValue.vue'
+import { shortenHash } from '@/utils/shortenHash'
+import { vbTypeInfo } from '@/utils/vbTypes'
 
 interface MicroblockData {
     serializedMb: Uint8Array
     blockHeight: number
+    vbType: number
     header: {
         vbId: string
         size: number
@@ -197,6 +184,19 @@ const loading = ref(true)
 const showProofDialog = ref<boolean>(false)
 const microblock = ref<MicroblockData | null>(null)
 const nextMicroblockHash = ref<string | null>(null)
+
+const crumbs = computed<Crumb[]>(() => {
+    const items: Crumb[] = [{ label: 'Virtual blockchains', to: routes.virtualBlockchains() }]
+    if (microblock.value) {
+        items.push({
+            label: shortenHash(microblock.value.header.vbId, 6, 4),
+            to: routes.virtualBlockchain(microblock.value.header.vbId),
+            mono: true,
+        })
+        items.push({ label: `Microblock #${microblock.value.header.height}` })
+    }
+    return items
+})
 
 function showProof() {
     showProofDialog.value = true
@@ -251,6 +251,7 @@ async function loadMicroblock() {
         microblock.value = {
             serializedMb: mb.serialize().microblockData,
             blockHeight: requestedMicroblock.blockHeight,
+            vbType: requestedMicroblock.type,
             header: {
                 vbId: requestedMicroblock.virtualBlockchainId,
                 size: serializedData.length,
@@ -290,34 +291,33 @@ async function loadMicroblock() {
 
 <style scoped>
 .transaction-item.active-section {
-    border: 3px solid var(--p-surface-500);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
-.details-container {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-xl);
+.count {
+    color: var(--fg-3);
+    font-weight: 500;
 }
 
 .transactions-list {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-md);
-    margin-top: var(--spacing-md);
+    gap: 12px;
 }
 
 .transaction-item {
     padding: var(--spacing-md);
-    background: var(--p-surface-50);
-    border-radius: var(--p-border-radius);
-    border: 1px solid var(--p-surface-200);
+    background: var(--surface-muted);
+    border-radius: 12px;
+    border: 1px solid var(--line);
 }
 
 .transaction-item h5 {
     margin: 0 0 var(--spacing-sm) 0;
     font-size: var(--font-size-sm);
     font-weight: 600;
-    color: var(--p-sky-500);
+    color: var(--accent);
 }
 
 .transaction-item p {
@@ -325,11 +325,4 @@ async function loadMicroblock() {
     word-break: break-all;
 }
 
-.loading {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--spacing-md);
-    padding: var(--spacing-2xl);
-}
 </style>

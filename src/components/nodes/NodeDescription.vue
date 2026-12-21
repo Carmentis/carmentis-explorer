@@ -6,13 +6,13 @@ import { useRoute } from 'vue-router'
 import { formatHour } from '@/utils/formatTime'
 import { CMTSToken, Utils } from '@cmts-dev/carmentis-sdk-core'
 import { getBalanceAvailability } from '@/utils/accountBalanceAvailability.ts'
-import Button from 'primevue/button'
 import * as api from "@/indexer-sdk/indexer-api";
-import { useNavigation } from '@/router/navigation'
+import { routes } from '@/router/navigation'
+import PageHeader from '@/components/utils/PageHeader.vue'
+import { shortenHash } from '@/utils/shortenHash'
+import { CHART_COLORS } from '@/components/charts/ChartData'
 import PriceDisplay from "@/components/utils/PriceDisplay.vue"
 import AbbreviatedValue from '@/components/utils/AbbreviatedValue.vue'
-
-const navigation = useNavigation();
 
 const route = useRoute()
 const loading = ref(true)
@@ -77,8 +77,8 @@ onMounted(async () => {
                     nodeStakingLock.parameters.plannedUnlockAmountInAtomics !== 0
                         ? {
                               unstakingAt: new Date(
-                                  nodeStakingLock.parameters.plannedSlashingTimestamp * 100,
-                              ).toLocaleString(),
+                                  nodeStakingLock.parameters.plannedSlashingTimestamp * 1000,
+                              ).toLocaleString('en-US'),
                               unstaked: CMTSToken.createAtomic(
                                   nodeStakingLock.parameters.plannedUnlockAmountInAtomics,
                               ).getAmountAsCMTS(),
@@ -91,8 +91,8 @@ onMounted(async () => {
         const blocksChart = {
             labels: [],
             datasets: [
-                { label: "signed", data: [], backgroundColor: "#93c5fd" },
-                { label: "proposed", data: [], backgroundColor: "#2563eb" },
+                { label: "signed", data: [], backgroundColor: CHART_COLORS.secondary },
+                { label: "proposed", data: [], backgroundColor: CHART_COLORS.primary },
             ]
         };
 
@@ -123,13 +123,20 @@ onMounted(async () => {
 
 <template>
     <div class="page">
-        <h2>Node Details</h2>
-        <Button
-            class="mr-3 mb-3 h-8"
-            label="Explore Virtual Blockchain"
-            icon="pi pi-link"
-            @click="navigation.virtualBlockchain(nodeHash)"
-        />
+        <PageHeader
+            :title="nodeObject?.moniker || 'Node'"
+            :hash="nodeHash"
+            :crumbs="[{ label: 'Nodes', to: routes.nodes() }, { label: shortenHash(nodeHash, 6, 4), mono: true }]"
+        >
+            <template v-if="nodeObject" #badge>
+                <span class="type-badge" :class="{ 't-node': nodeObject.status === 'Validator' }">{{ nodeObject.status }}</span>
+            </template>
+            <template #actions>
+                <RouterLink :to="routes.virtualBlockchain(nodeHash)" class="link-button">
+                    <i class="pi pi-link" aria-hidden="true"></i>Virtual blockchain
+                </RouterLink>
+            </template>
+        </PageHeader>
 
         <div v-if="loading" class="loading">
             <div class="spinner"></div>
@@ -137,18 +144,8 @@ onMounted(async () => {
         </div>
 
         <div v-if="nodeObject !== null && !loading">
-            <div class="details-card mb-8">
+            <div class="details-card mb-5">
                 <div class="cards-grid">
-                    <div class="detail-section">
-                        <h3>Hash</h3>
-                        <p class="font-mono">{{ nodeObject.hash }}</p>
-                    </div>
-
-                    <div class="detail-section">
-                        <h3>Status</h3>
-                        <p>{{ nodeObject.status }}</p>
-                    </div>
-
                     <div class="detail-section">
                         <h3>Moniker</h3>
                         {{ nodeObject.moniker }}
@@ -161,36 +158,30 @@ onMounted(async () => {
 
                     <div class="detail-section">
                         <h3>CometBFT Public Key</h3>
-                        <p class="font-mono"><AbbreviatedValue :value="nodeObject.publicKey" /></p>
+                        <p class="mono"><AbbreviatedValue :value="nodeObject.publicKey" /></p>
                     </div>
 
                     <div class="detail-section">
                         <h3>CometBFT Address</h3>
-                        <p class="font-mono">{{ nodeObject.address }}</p>
+                        <p class="mono">{{ nodeObject.address }}</p>
                     </div>
 
                     <div class="detail-section">
                         <h3>RPC Endpoint</h3>
                         <p>
-                            <a :href="nodeObject.rpc" target="_blank">
+                            <a :href="nodeObject.rpc" target="_blank" rel="noopener noreferrer">
                                 {{ nodeObject.rpc }}
-                                <i class="pi pi-external-link"></i>
+                                <i class="pi pi-external-link ext-icon" aria-hidden="true"></i>
                             </a>
                         </p>
                     </div>
 
                     <div class="detail-section">
                         <h3>Owner</h3>
-                        <p>{{ nodeObject.nodeOwnerName }}</p>
-                        <Button
-                            class="h-8 mt-3"
-                            label="See organization"
-                            icon="pi pi-building"
-                            @click="navigation.organization(nodeObject.nodeOwnerOrgId)"
-                        />
+                        <RouterLink :to="routes.organization(nodeObject.nodeOwnerOrgId)" class="entity-link">{{ nodeObject.nodeOwnerName }}</RouterLink>
                     </div>
 
-                    <div v-if="stakeObject !== null" class="flex flex-col gap-8">
+                    <div v-if="stakeObject !== null" class="flex flex-col gap-4">
                         <div class="detail-section">
                             <h3>Staked</h3>
                             <PriceDisplay :amount="stakeObject.staked" />
@@ -212,14 +203,14 @@ onMounted(async () => {
                 </div>
             </div>
 
-            <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-                <div class="px-6 py-3 bg-gray-50 border-b border-gray-200 font-bold">
-                    Proposed and Signed Blocks per Hour
-                </div>
-                <div class="p-6 h-96">
+            <section class="panel">
+                <h2 class="panel-head">
+                    Proposed and signed blocks per hour
+                </h2>
+                <div class="panel-body h-80">
                     <StackedBarChart :chart-data="stats.blocksChart" />
                 </div>
-            </div>
+            </section>
         </div>
         <p v-else-if="!loading" class="empty">Node not found.</p>
     </div>

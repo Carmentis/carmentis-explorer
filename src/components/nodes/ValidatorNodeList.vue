@@ -1,12 +1,15 @@
 <template>
     <div class="page">
-        <h2>Validator Nodes</h2>
-        <Button
-            class="mr-3 mb-3 h-8"
-            label="See all nodes"
-            icon="pi pi-server"
-            @click="navigation.nodes()"
-        />
+        <PageHeader title="Validators activity" subtitle="Real-time status of the validator nodes, refreshed every second">
+            <template #actions>
+                <nav class="link-group" aria-label="Node views">
+                    <RouterLink :to="routes.nodes()" class="link-button">
+                        <i class="pi pi-server" aria-hidden="true"></i>All nodes
+                    </RouterLink>
+                    <span class="link-button active-view" aria-current="page">Validators activity</span>
+                </nav>
+            </template>
+        </PageHeader>
 
         <DataTable
             :value="nodes"
@@ -18,21 +21,19 @@
             :first="pagination.first"
             :totalRecords="pagination.totalRecords"
             @page="pagination.newPage"
-            stripedRows
-            showGridlines
-            selectionMode="single"
+            rowHover
             @row-click="onRowClick"
             class="clickable-table"
         >
             <template #empty>
-                <div class="empty-state">No nodes found.</div>
+                <div class="empty">No nodes found.</div>
             </template>
             <template #loading>
                 <ProgressSpinner />
             </template>
             <Column field="moniker" header="Moniker">
                 <template #body="{ data }">
-                    <span class="mono-cell" :title="data.moniker">{{ data.moniker }}</span>
+                    <RouterLink :to="routes.node(data.hash)" class="entity-link" :title="data.moniker">{{ data.moniker }}</RouterLink>
                 </template>
             </Column>
             <Column v-if="minWidth(1000)" field="url" header="RPC URL">
@@ -42,25 +43,25 @@
             </Column>
             <Column field="status" header="Status" headerClass="center-header" :bodyStyle="{ textAlign: 'center' }">
                 <template #body="{ data }">
-                    <span :class="['mono-cell', { 'opacity-50': data.statusIsExpired }]"><i :class="data.statusIcon"></i> {{ data.statusLabel }}</span>
+                    <span :class="['node-status', data.statusClass]"><i :class="data.statusIcon" aria-hidden="true"></i> {{ data.statusLabel }}</span>
                 </template>
             </Column>
             <Column field="height" header="Height" headerClass="center-header" :bodyStyle="{ textAlign: 'center' }">
                 <template #body="{ data }">
-                    <span class="mono-cell">{{ data.height }}</span>
+                    <span class="num">{{ data.height }}</span>
                 </template>
             </Column>
             <Column field="latency" header="Latency" headerClass="center-header" :bodyStyle="{ textAlign: 'center' }">
                 <template #body="{ data }">
-                    <span class="mono-cell">{{ data.latency }}ms</span>
+                    <span class="num">{{ data.latency }} ms</span>
                 </template>
             </Column>
-            <Column field="txInMempool" header="TX in Mempool" headerClass="center-header" :bodyStyle="{ textAlign: 'center' }">
+            <Column field="txInMempool" header="TX in mempool" headerClass="center-header" :bodyStyle="{ textAlign: 'center' }">
                 <template #body="{ data }">
-                    <span class="mono-cell">{{ data.txInMempool }}</span>
+                    <span class="num">{{ data.txInMempool }}</span>
                 </template>
             </Column>
-            <Column v-if="minWidth(1000)" field="votingPower" header="Voting Power">
+            <Column v-if="minWidth(1000)" field="votingPower" header="Voting power">
                 <template #body="{ data }">
                     <span class="mono-cell">
                         <NumberDisplay :value="data.votingPower" />
@@ -78,10 +79,11 @@ import type { DataTableRowClickEvent } from 'primevue/datatable'
 import { minWidth } from '@/utils/minWidth'
 import NumberDisplay from '@/components/utils/NumberDisplay.vue'
 import Column from 'primevue/column'
-import Button from 'primevue/button'
 import ProgressSpinner from 'primevue/progressspinner'
 import * as api from "@/indexer-sdk/indexer-api"
-import { useNavigation } from '@/router/navigation'
+import { useNavigation, routes, isPlainRowClick } from '@/router/navigation'
+import PageHeader from '@/components/utils/PageHeader.vue'
+import { NODE_STATUS as NodeStatus } from '@/utils/nodeStatus'
 import { usePagination } from '@/utils/pagination'
 
 const navigation = useNavigation();
@@ -98,6 +100,7 @@ export interface Node {
     url: string
     statusIcon: string
     statusLabel: string
+    statusClass: string
     votingPower: number
     latency: number
     height: number
@@ -105,16 +108,10 @@ export interface Node {
 }
 
 function onRowClick(event: DataTableRowClickEvent) {
-    navigation.node(event.data.hash)
+    if (isPlainRowClick(event.originalEvent)) {
+        navigation.node(event.data.hash)
+    }
 }
-
-const NodeStatus = {
-    "OK": { icon: "pi pi-check-circle", label: "OK" },
-    "SYNC": { icon: "pi pi-sync", label: "Syncing" },
-    "DOWN": { icon: "pi pi-times-circle", label: "Unreachable" },
-    "BAD": { icon: "pi pi-question-circle", label: "Invalid" },
-    "UNKNOWN": { icon: "", label: "(pending)" }
-};
 
 function scheduleNextSynchronization() {
     schedulerTimer = setTimeout(
@@ -136,6 +133,7 @@ async function synchronize() {
                 ...nodes.value[index],
                 statusIcon: NodeStatus[status.data.status].icon,
                 statusLabel: NodeStatus[status.data.status].label,
+                statusClass: NodeStatus[status.data.status].className,
                 latency: status.data.latency,
                 height: status.data.height,
                 txInMempool: status.data.txInMempool,
@@ -170,6 +168,7 @@ onMounted(async () => {
                 url: node.rpcEndpoint,
                 statusIcon: NodeStatus[status.data.status].icon,
                 statusLabel: NodeStatus[status.data.status].label,
+                statusClass: NodeStatus[status.data.status].className,
                 votingPower: node.currentVotingPower,
                 latency: status.data.latency,
                 height: status.data.height,

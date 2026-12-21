@@ -18,6 +18,8 @@
         "@cmts-dev/carmentis-sdk-core": "1.23.0",
         "@cmts-dev/carmentis-sdk-vc": "^1.0.0",
         "@cosmjs/tendermint-rpc": "^0.38.1",
+        "@fontsource-variable/inter": "^5.3.2",
+        "@fontsource/jetbrains-mono": "^5.3.1",
         "@primeuix/themes": "^2.0.3",
         "@tailwindcss/vite": "^4.3.0",
         "@tanstack/vue-query": "^5.100.14",

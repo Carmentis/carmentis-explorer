@@ -47,10 +47,10 @@ export function formatHour(hour: Date): string {
 /**
  * Formats a date as 'X sec/min/hour/day ago'.
  * @param {Date} date
+ * @param {Date} now reference date: pass a reactive one (e.g. useNow()) to refresh the display
  * @returns {string}
  */
-export function getTimeAgo(date: Date): string {
-    const now = new Date()
+export function getTimeAgo(date: Date, now: Date = new Date()): string {
     const diffInSeconds = Math.floor((now.getTime() - new Date(date).getTime()) / 1000)
 
     if (diffInSeconds < 2) {

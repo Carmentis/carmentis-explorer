@@ -1,12 +1,17 @@
 <template>
     <div class="page">
-        <h2>Application Details</h2>
-        <Button
-            class="mr-3 mb-3 h-8"
-            icon="pi pi-link"
-            label="Explore Virtual Blockchain"
-            @click="navigation.virtualBlockchain(appHash)"
-        />
+        <PageHeader
+            :title="application?.name || 'Application'"
+            :hash="appHash"
+            :crumbs="[{ label: 'Applications', to: routes.applications() }, { label: shortenHash(appHash, 6, 4), mono: true }]"
+        >
+            <template #badge><span class="type-badge t-application">Application</span></template>
+            <template #actions>
+                <RouterLink :to="routes.virtualBlockchain(appHash)" class="link-button">
+                    <i class="pi pi-link" aria-hidden="true"></i>Virtual blockchain
+                </RouterLink>
+            </template>
+        </PageHeader>
 
         <div v-if="loading" class="loading">
             <div class="spinner"></div>
@@ -15,10 +20,6 @@
 
         <div v-if="application && !loading" class="details-card">
             <div class="cards-grid">
-                <div class="detail-section">
-                    <h3>Hash</h3>
-                    <p class="font-mono">{{ application.hash }}</p>
-                </div>
                 <div class="detail-section">
                     <h3>Name</h3>
                     <p>{{ application.name }}</p>
@@ -30,17 +31,11 @@
                 <div class="detail-section">
                     <h3>Website</h3>
                     <p v-if="!application.website">{{ 'No website provided' }}</p>
-                    <a v-else :href="application.website" target="_blank">{{ application.website  }}</a>
+                    <a v-else :href="application.website" target="_blank" rel="noopener noreferrer">{{ application.website }} <i class="pi pi-external-link ext-icon" aria-hidden="true"></i></a>
                 </div>
                 <div class="detail-section">
                     <h3>Owner</h3>
-                    <p>{{ application.orgName }}</p>
-                    <Button
-                        class="h-8 mt-3"
-                        label="See organization"
-                        icon="pi pi-building"
-                        @click="navigation.organization(application!.orgId)"
-                    />
+                    <RouterLink :to="routes.organization(application.orgId)" class="entity-link">{{ application.orgName }}</RouterLink>
                 </div>
             </div>
         </div>
@@ -52,11 +47,10 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
-import Button from 'primevue/button'
 import * as api from "@/indexer-sdk/indexer-api";
-import { useNavigation } from '@/router/navigation'
-
-const navigation = useNavigation();
+import { routes } from '@/router/navigation'
+import PageHeader from '@/components/utils/PageHeader.vue'
+import { shortenHash } from '@/utils/shortenHash'
 
 const route = useRoute()
 const appHash = route.params.applicationId as string

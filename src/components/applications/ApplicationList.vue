@@ -1,6 +1,6 @@
 <template>
     <div class="page">
-        <h2>Applications</h2>
+        <PageHeader title="Applications" subtitle="Applications declared by the organizations" />
 
         <DataTable
             :value="applications"
@@ -12,34 +12,31 @@
             :first="pagination.first"
             :totalRecords="pagination.totalRecords"
             @page="pagination.newPage"
-            stripedRows
-            showGridlines
-            selectionMode="single"
+            rowHover
             @row-click="onRowClick"
             class="clickable-table"
         >
             <template #empty>
-                <div class="empty-state">No applications found.</div>
+                <div class="empty">No applications found.</div>
             </template>
             <template #loading>
                 <ProgressSpinner />
             </template>
-            <Column field="hash" header="ID">
+            <Column field="name" header="Name">
                 <template #body="{ data }">
-                    <span class="mono-cell font-mono" :title="data.hash">{{ shortenHash(data.hash) }}</span>
+                    <RouterLink :to="routes.application(data.hash)" class="entity-link">{{ data.name }}</RouterLink>
                 </template>
             </Column>
             <Column field="organizationName" header="Organization">
                 <template #body="{ data }">
-                    <a
-                        class="text-sm text-gray-900 truncate font-medium"
-                        @click.stop="navigation.organization(data.organizationId)"
-                    >
-                        {{ data.organizationName }}
-                    </a>
+                    <RouterLink :to="routes.organization(data.organizationId)" class="text-fg font-medium">{{ data.organizationName }}</RouterLink>
                 </template>
             </Column>
-            <Column field="name" header="Name" />
+            <Column v-if="minWidth(768)" field="hash" header="ID">
+                <template #body="{ data }">
+                    <span class="mono-cell" :title="data.hash">{{ shortenHash(data.hash) }}</span>
+                </template>
+            </Column>
         </DataTable>
     </div>
 </template>
@@ -47,12 +44,14 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { shortenHash } from '@/utils/shortenHash'
+import { minWidth } from '@/utils/minWidth'
 import DataTable from 'primevue/datatable'
 import type { DataTableRowClickEvent } from 'primevue/datatable'
 import Column from 'primevue/column'
 import ProgressSpinner from 'primevue/progressspinner'
 import * as api from '@/indexer-sdk/indexer-api'
-import { useNavigation } from '@/router/navigation'
+import { useNavigation, routes, isPlainRowClick } from '@/router/navigation'
+import PageHeader from '@/components/utils/PageHeader.vue'
 import { usePagination } from '@/utils/pagination'
 
 const navigation = useNavigation();
@@ -69,7 +68,9 @@ export interface Application {
 }
 
 const onRowClick = (event: DataTableRowClickEvent) => {
-    navigation.application(event.data.hash)
+    if (isPlainRowClick(event.originalEvent)) {
+        navigation.application(event.data.hash)
+    }
 }
 
 onMounted(async () => {

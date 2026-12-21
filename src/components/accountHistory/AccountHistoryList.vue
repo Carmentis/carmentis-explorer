@@ -1,10 +1,18 @@
 <template>
     <div class="page">
-        <h2>
-            {{ route.params.accountId !== undefined ? 'Account History' : 'Latest Operations' }}
-        </h2>
-
-        <!-- ToggleSwitch v-model="checked" / -->
+        <PageHeader
+            v-if="accountId"
+            title="Account history"
+            :hash="accountId"
+            :crumbs="[{ label: 'Account history', to: '/account-history' }, { label: shortenHash(accountId, 6, 4), mono: true }]"
+        >
+            <template #actions>
+                <RouterLink :to="routes.account(accountId)" class="link-button">
+                    <i class="pi pi-user" aria-hidden="true"></i>Account
+                </RouterLink>
+            </template>
+        </PageHeader>
+        <PageHeader v-else title="Latest operations" subtitle="Token transfers, fees, staking and other operations on all accounts" />
 
         <DataTable
             :value="history"
@@ -16,63 +24,50 @@
             :first="pagination.first"
             :totalRecords="pagination.totalRecords"
             @page="pagination.newPage"
-            stripedRows
-            showGridlines
-            selectionMode="single"
+            rowHover
             @row-click="onRowClick"
             class="clickable-table"
         >
             <template #empty>
-                <div class="empty-state">No history found.</div>
+                <div class="empty">No history found.</div>
             </template>
             <template #loading>
                 <ProgressSpinner />
             </template>
             <Column field="accountId" header="Account">
                 <template #body="{ data }">
-                    <a
-                        class="font-mono text-sm text-gray-900 truncate font-medium"
-                        @click.stop="navigation.account(data.accountId)"
-                    >
+                    <RouterLink :to="routes.account(data.accountId)" class="mono-cell entity-link" :title="data.accountId">
                         {{ shortenHash(data.accountId) }}
-                    </a>
+                    </RouterLink>
                 </template>
             </Column>
-            <Column v-if="minWidth(1200)" field="linkedAccountId" header="Linked Account">
+            <Column v-if="minWidth(1200)" field="linkedAccountId" header="Linked account">
                 <template #body="{ data }">
-                    <a
-                        class="font-mono text-sm text-gray-900 truncate font-medium"
-                        @click.stop="navigation.account(data.linkedAccountId)"
-                    >
+                    <RouterLink v-if="data.linkedAccountId" :to="routes.account(data.linkedAccountId)" class="mono-cell text-fg" :title="data.linkedAccountId">
                         {{ shortenHash(data.linkedAccountId) }}
-                    </a>
+                    </RouterLink>
                 </template>
             </Column>
             <Column field="timestamp" header="Date">
                 <template #body="{ data }">
-                    <span class="mono-cell" :title="data.timestamp">{{
-                        getTimeAgo(data.timestamp)
-                    }}</span>
+                    <span class="whitespace-nowrap" :title="formatDate(data.timestamp)">{{ getTimeAgo(data.timestamp) }}</span>
                 </template>
             </Column>
             <Column field="type" header="Operation">
                 <template #body="{ data }">
-                    <i v-if="data.incoming" class="pi pi-arrow-down-left mr-1"></i>
-                    <i v-if="!data.incoming" class="pi pi-arrow-up-right mr-1"></i>
-                    <span class="mono-cell ml-2" :title="data.type">{{ data.type }}</span>
+                    <span class="operation" :class="data.incoming ? 'incoming' : 'outgoing'">
+                        <i :class="data.incoming ? 'pi pi-arrow-down-left' : 'pi pi-arrow-up-right'" aria-hidden="true"></i>
+                        <span :title="data.type">{{ data.type }}</span>
+                    </span>
                 </template>
             </Column>
             <Column v-if="minWidth(1000)" field="chainReference" header="Chain ref.">
                 <template #body="{ data }">
-                    <a
-                        class="text-sm text-gray-900 truncate font-medium"
-                        @click.stop="navigation.route(data.chainRefLink)"
-                    >
-                        {{ data.chainRefName }}
-                    </a>
+                    <RouterLink v-if="data.chainRefLink" :to="data.chainRefLink" class="text-fg font-medium">{{ data.chainRefName }}</RouterLink>
+                    <span v-else>{{ data.chainRefName }}</span>
                 </template>
             </Column>
-            <Column field="amount" header="Amount">
+            <Column field="amount" header="Amount" headerClass="align-right" bodyClass="text-right num whitespace-nowrap">
                 <template #body="{ data }">
                     <PriceDisplay :amount="data.amount" :show-fiat="false" />
                 </template>
@@ -99,9 +94,10 @@ import {
     Base64,
     ChainReferenceType,
 } from '@cmts-dev/carmentis-sdk-core'
-import { getTimeAgo } from '@/utils/formatTime'
+import { getTimeAgo, formatDate } from '@/utils/formatTime'
 import * as api from '@/indexer-sdk/indexer-api.ts'
-import { useNavigation } from '@/router/navigation'
+import { useNavigation, routes, isPlainRowClick } from '@/router/navigation'
+import PageHeader from '@/components/utils/PageHeader.vue'
 import { usePagination } from '@/utils/pagination'
 import PriceDisplay from "@/components/utils/PriceDisplay.vue"
 
@@ -109,6 +105,7 @@ const navigation = useNavigation();
 const pagination = usePagination();
 
 const route = useRoute()
+const accountId = route.params.accountId as string | undefined
 const loading = ref(true)
 const history = ref<AccountHistory[]>([])
 
@@ -125,7 +122,9 @@ export interface AccountHistory {
 }
 
 const onRowClick = (event: DataTableRowClickEvent) => {
-    navigation.accountHistoryHeight(event.data.accountId, event.data.height)
+    if (isPlainRowClick(event.originalEvent)) {
+        navigation.accountHistoryHeight(event.data.accountId, event.data.height)
+    }
 }
 
 onMounted(async () => {
@@ -183,3 +182,31 @@ onMounted(async () => {
     }
 })
 </script>
+
+<style scoped>
+.operation {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+}
+
+.operation .pi {
+    font-size: 0.75rem;
+    width: 22px;
+    height: 22px;
+    display: inline-grid;
+    place-items: center;
+    border-radius: 6px;
+}
+
+.incoming .pi {
+    color: var(--success);
+    background: var(--success-soft);
+}
+
+.outgoing .pi {
+    color: var(--warning);
+    background: var(--warning-soft);
+}
+</style>

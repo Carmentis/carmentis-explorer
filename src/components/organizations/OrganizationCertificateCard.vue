@@ -11,12 +11,9 @@
 
         <p class="cert__origin">
             Published in
-            <a
-                class="cursor-pointer"
-                @click.stop="navigation.microblockSection(certificate.microblockHash, certificate.sectionIndex)"
-            >
+            <RouterLink :to="routes.microblockSection(certificate.microblockHash, certificate.sectionIndex)">
                 microblock #{{ certificate.microblockHeight }}, section {{ certificate.sectionIndex }}
-            </a>
+            </RouterLink>
         </p>
 
         <p v-if="certificate.error" class="cert__error">
@@ -81,13 +78,11 @@
 import { computed } from 'vue'
 import Tag from 'primevue/tag'
 import AbbreviatedValue from '@/components/utils/AbbreviatedValue.vue'
-import { useNavigation } from '@/router/navigation'
+import { routes } from '@/router/navigation'
 import { formatDate, formatDateOnly } from '@/utils/formatTime'
 import type { OrganizationCertificateView, X509ChainEntry } from '@/utils/organizationCertificates'
 
 const props = defineProps<{ certificate: OrganizationCertificateView }>()
-
-const navigation = useNavigation()
 
 const isKeyAttestation = computed(() => props.certificate.kind === 'key-attestation')
 
@@ -161,7 +156,7 @@ const status = computed<{ label: string; severity: Severity; icon: string }>(() 
     display: flex;
     align-items: center;
     gap: var(--spacing-sm);
-    color: var(--color-text-primary);
+    color: var(--fg);
 }
 
 .cert__title h3 {
@@ -173,12 +168,12 @@ const status = computed<{ label: string; severity: Severity; icon: string }>(() 
 .cert__muted {
     margin: 0;
     font-size: var(--font-size-sm);
-    color: var(--color-text-tertiary);
+    color: var(--fg-3);
 }
 
 .cert__error {
     margin: 0;
-    color: var(--color-error);
+    color: var(--danger);
 }
 
 .cert__fields {
@@ -211,7 +206,7 @@ const status = computed<{ label: string; severity: Severity; icon: string }>(() 
     width: 0.5rem;
     height: 0.5rem;
     border-radius: 50%;
-    background: var(--color-accent);
+    background: var(--accent);
 }
 
 .chain__item:not(:last-child)::after {
@@ -221,7 +216,7 @@ const status = computed<{ label: string; severity: Severity; icon: string }>(() 
     top: 1.1rem;
     bottom: 0;
     width: 2px;
-    background: var(--color-border-light);
+    background: var(--line);
 }
 
 .chain__item:last-child {
@@ -237,7 +232,7 @@ const status = computed<{ label: string; severity: Severity; icon: string }>(() 
 
 .chain__name {
     font-weight: 600;
-    color: var(--color-text-primary);
+    color: var(--fg);
 }
 
 .chain__tag {
@@ -247,7 +242,7 @@ const status = computed<{ label: string; severity: Severity; icon: string }>(() 
 .chain__line {
     margin: var(--spacing-xs) 0 0;
     font-size: var(--font-size-sm);
-    color: var(--color-text-secondary);
+    color: var(--fg-2);
 }
 
 .chain__details {
@@ -257,7 +252,7 @@ const status = computed<{ label: string; severity: Severity; icon: string }>(() 
 
 .chain__details summary {
     cursor: pointer;
-    color: var(--color-accent);
+    color: var(--accent);
     width: fit-content;
 }
 
@@ -269,13 +264,13 @@ const status = computed<{ label: string; severity: Severity; icon: string }>(() 
 }
 
 .chain__details dt {
-    color: var(--color-text-tertiary);
+    color: var(--fg-3);
 }
 
 .chain__details dd {
     margin: 0;
     min-width: 0;
     overflow-wrap: anywhere;
-    color: var(--color-text-secondary);
+    color: var(--fg-2);
 }
 </style>

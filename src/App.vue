@@ -15,7 +15,5 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <Layout>
-    <router-view />
-  </Layout>
+  <Layout />
 </template>

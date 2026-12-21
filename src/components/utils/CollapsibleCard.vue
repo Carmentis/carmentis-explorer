@@ -80,6 +80,11 @@ watch(isOpen, () => {
 <style scoped>
 
 /* ── Header ── */
+.card-header h3 {
+    margin: 0;
+    font-size: 0.9375rem;
+}
+
 .card-header {
     display: flex;
     align-items: center;
@@ -89,8 +94,8 @@ watch(isOpen, () => {
 }
 
 .card-header:hover .toggle-btn {
-    background: var(--btn-hover-bg, #eee);
-    color: var(--btn-hover-color, #666);
+    background: var(--line);
+    color: var(--fg);
 }
 
 /* ── Toggle button ── */
@@ -102,8 +107,8 @@ watch(isOpen, () => {
     height: 28px;
     border-radius: 6px;
     border: none;
-    background: var(--btn-bg, #ddd);
-    color: var(--btn-color, #444);
+    background: var(--surface-muted);
+    color: var(--fg-2);
     cursor: pointer;
     flex-shrink: 0;
     transition:
@@ -129,7 +134,7 @@ watch(isOpen, () => {
 }
 
 .card-body {
-    padding: 0 1.25rem 1.25rem;
+    padding: 16px 0 0;
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
@@ -137,6 +142,7 @@ watch(isOpen, () => {
 
 /* Separator between header and body */
 .details-card:not(.is-collapsed) .card-header {
-    border-bottom: 1px solid var(--card-border, rgba(255, 255, 255, 0.08));
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--line);
 }
 </style>

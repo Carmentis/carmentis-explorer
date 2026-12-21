@@ -1,12 +1,15 @@
 <template>
     <div class="page">
-        <h2>Nodes</h2>
-        <Button
-            class="mr-3 mb-3 h-8"
-            label="See real-time activity of validators"
-            icon="pi pi-chart-bar"
-            @click="navigation.validators()"
-        />
+        <PageHeader title="Nodes" subtitle="Validator and replicator nodes of the network">
+            <template #actions>
+                <nav class="link-group" aria-label="Node views">
+                    <span class="link-button active-view" aria-current="page">All nodes</span>
+                    <RouterLink :to="routes.validators()" class="link-button">
+                        <i class="pi pi-chart-bar" aria-hidden="true"></i>Validators activity
+                    </RouterLink>
+                </nav>
+            </template>
+        </PageHeader>
 
         <DataTable
             :value="nodes"
@@ -18,14 +21,12 @@
             :first="pagination.first"
             :totalRecords="pagination.totalRecords"
             @page="pagination.newPage"
-            stripedRows
-            showGridlines
-            selectionMode="single"
+            rowHover
             @row-click="onRowClick"
             class="clickable-table"
         >
             <template #empty>
-                <div class="empty-state">No nodes found.</div>
+                <div class="empty">No nodes found.</div>
             </template>
             <template #loading>
                 <ProgressSpinner />
@@ -37,22 +38,17 @@
             </Column>
             <Column field="moniker" header="Moniker">
                 <template #body="{ data }">
-                    <span class="mono-cell" :title="data.moniker">{{ data.moniker }}</span>
+                    <RouterLink :to="routes.node(data.hash)" class="entity-link" :title="data.moniker">{{ data.moniker }}</RouterLink>
                 </template>
             </Column>
             <Column field="owner" header="Owner">
                 <template #body="{ data }">
-                    <a
-                        class="text-sm text-gray-900 truncate font-medium"
-                        @click="navigation.organization(data.ownerVbId)"
-                    >
-                        {{ data.ownerName }}
-                    </a>
+                    <RouterLink :to="routes.organization(data.ownerVbId)" class="text-fg font-medium">{{ data.ownerName }}</RouterLink>
                 </template>
             </Column>
             <Column field="status" header="Status" headerClass="center-header" :bodyStyle="{ textAlign: 'center' }">
                 <template #body="{ data }">
-                    <span :class="['mono-cell', { 'opacity-50': data.statusIsExpired }]"><i :class="data.statusIcon"></i> {{ data.statusLabel }}</span>
+                    <span :class="['node-status', data.statusClass]"><i :class="data.statusIcon" aria-hidden="true"></i> {{ data.statusLabel }}</span>
                 </template>
             </Column>
             <Column field="votingPower" header="Staking">
@@ -75,10 +71,11 @@ import NumberDisplay from '@/components/utils/NumberDisplay.vue'
 import DataTable from 'primevue/datatable'
 import type { DataTableRowClickEvent } from 'primevue/datatable';
 import Column from 'primevue/column'
-import Button from 'primevue/button'
 import ProgressSpinner from 'primevue/progressspinner'
 import * as api from "@/indexer-sdk/indexer-api";
-import { useNavigation } from '@/router/navigation'
+import { useNavigation, routes, isPlainRowClick } from '@/router/navigation'
+import PageHeader from '@/components/utils/PageHeader.vue'
+import { NODE_STATUS as NodeStatus } from '@/utils/nodeStatus'
 import { usePagination } from '@/utils/pagination'
 
 const navigation = useNavigation();
@@ -96,21 +93,16 @@ export interface Node {
     ownerVbId: string
     statusIcon: string
     statusLabel: string
+    statusClass: string
     votingPower: number
     isValidator: boolean
 }
 
 function onRowClick(event: DataTableRowClickEvent) {
-    navigation.node(event.data.hash)
+    if (isPlainRowClick(event.originalEvent)) {
+        navigation.node(event.data.hash)
+    }
 }
-
-const NodeStatus = {
-    "OK": { icon: "pi pi-check-circle", label: "OK" },
-    "SYNC": { icon: "pi pi-sync", label: "Syncing" },
-    "DOWN": { icon: "pi pi-times-circle", label: "Unreachable" },
-    "BAD": { icon: "pi pi-question-circle", label: "Invalid" },
-    "UNKNOWN": { icon: "", label: "(pending)" }
-};
 
 onMounted(async () => {
     try {
@@ -132,6 +124,7 @@ onMounted(async () => {
                 ownerVbId: node.organizationId,
                 statusIcon: NodeStatus[node.status].icon,
                 statusLabel: NodeStatus[node.status].label,
+                statusClass: NodeStatus[node.status].className,
                 isValidator: isValidator,
                 votingPower: node.currentVotingPower,
             };
@@ -158,6 +151,7 @@ onMounted(async () => {
                         ...nodes.value[index],
                         statusIcon: NodeStatus[answer.data.status].icon,
                         statusLabel: NodeStatus[answer.data.status].label,
+                        statusClass: NodeStatus[answer.data.status].className,
                     }
                 });
             }

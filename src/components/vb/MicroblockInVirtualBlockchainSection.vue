@@ -91,43 +91,47 @@ function closeVerifyDialog() {
 </script>
 
 <template>
-    <div class="flex flex-row items-center justify-between mb-2">
-        <h5>{{ SectionLabel.getSectionLabelFromSection(section) }}</h5>
-        <div v-if="section.type === SectionType.SIGNATURE">
-            <Button
-                label="Verify Signature"
-                icon="pi pi-check-circle"
-                @click="verifySignature"
-                size="small"
-            />
-        </div>
+    <div class="flex flex-row flex-wrap items-center justify-between gap-2 mb-2">
+        <h5 class="section-title">
+            <span class="section-index num">{{ String(sectionIndex).padStart(2, '0') }}</span>
+            {{ SectionLabel.getSectionLabelFromSection(section) }}
+        </h5>
+        <Button
+            v-if="section.type === SectionType.SIGNATURE"
+            label="Verify signature"
+            icon="pi pi-shield"
+            severity="secondary"
+            outlined
+            size="small"
+            @click="verifySignature"
+        />
     </div>
 
-    <pre class="mono overflow-auto">{{ stringifiedSection }}</pre>
+    <pre class="section-content mono">{{ stringifiedSection }}</pre>
 
     <Dialog
         v-model:visible="showVerifyDialog"
         modal
-        header="Verify Microblock Signature"
+        header="Verify microblock signature"
         :style="{ width: '40rem' }"
         :closable="true"
     >
         <template #header>
-            <div class="flex items-center gap-2 text-lg font-semibold text-primary-500">
-                <i class="pi pi-shield text-2xl"></i>
-                <span>Verify Microblock Signature</span>
+            <div class="flex items-center gap-2 text-lg font-semibold">
+                <i class="pi pi-shield text-xl text-accent" aria-hidden="true"></i>
+                <span>Verify microblock signature</span>
             </div>
         </template>
 
         <div class="flex flex-col gap-4">
-            <p class="text-sm text-muted-color m-0">
+            <p class="text-sm text-fg-3 m-0">
                 Enter the public key to verify if this microblock was signed by the corresponding
                 private key.
             </p>
 
             <div class="flex flex-col gap-2">
-                <label for="publicKey" class="text-sm font-semibold text-text-color"
-                    >Public Key</label
+                <label for="publicKey" class="text-sm font-semibold text-fg"
+                    >Public key</label
                 >
                 <InputText
                     id="publicKey"
@@ -167,3 +171,34 @@ function closeVerifyDialog() {
         </template>
     </Dialog>
 </template>
+
+<style scoped>
+.section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--fg);
+    word-break: break-all;
+}
+
+.section-index {
+    font: 500 0.75rem var(--font-mono);
+    color: var(--fg-3);
+}
+
+.section-content {
+    margin: 0;
+    padding: 12px 14px;
+    max-height: 420px;
+    overflow: auto;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    font-size: 0.75rem;
+    line-height: 1.6;
+    white-space: pre-wrap;
+}
+</style>

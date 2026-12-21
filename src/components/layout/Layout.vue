@@ -1,68 +1,93 @@
 <template>
     <div class="layout">
-        <Navbar />
-        <Sidebar />
-        <main class="main-content">
-            <div class="content-wrapper">
-                <router-view :key="$route.fullPath" />
-            </div>
+        <a href="#main-content" class="skip-link">Skip to content</a>
+        <AppHeader />
+        <main id="main-content" class="main-content" tabindex="-1">
+            <router-view :key="$route.fullPath" />
         </main>
+        <footer class="app-footer">
+            <span>Carmentis Explorer</span>
+            <span class="indexer mono" :title="'Indexer: ' + apiUrl">{{ apiUrl }}</span>
+        </footer>
         <ServiceUnavailable />
     </div>
 </template>
 
 <script setup lang="ts">
-import { ref, provide } from 'vue'
-import Navbar from './Navbar.vue'
-import Sidebar from './Sidebar.vue'
+import AppHeader from './AppHeader.vue'
 import ServiceUnavailable from './ServiceUnavailable.vue'
+import { getApiBaseUrl } from '@/indexer-sdk/http-client/http-client'
 
-const sidebarOpen = ref(false)
-
-const toggleSidebar = () => {
-    sidebarOpen.value = !sidebarOpen.value
-}
-
-const closeSidebar = () => {
-    sidebarOpen.value = false
-}
-
-provide('sidebarOpen', sidebarOpen)
-provide('toggleSidebar', toggleSidebar)
-provide('closeSidebar', closeSidebar)
+const apiUrl = getApiBaseUrl()
 </script>
 
 <style scoped>
 .layout {
     min-height: 100vh;
-    background-color: var(--color-bg-secondary);
+    display: flex;
+    flex-direction: column;
+    background-color: var(--page);
 }
 
 .main-content {
-    margin-left: var(--sidebar-width);
-    margin-top: var(--navbar-height);
-    padding: var(--spacing-xl);
-    min-height: calc(100vh - var(--navbar-height));
-}
-
-.content-wrapper {
-    max-width: 1400px;
+    flex: 1;
+    width: 100%;
+    max-width: var(--content-width);
     margin: 0 auto;
+    padding: 28px 32px 48px;
+    outline: none;
 }
 
-/* Mobile Styles */
-@media (max-width: 768px) {
+.app-footer {
+    width: 100%;
+    max-width: var(--content-width);
+    margin: 0 auto;
+    padding: 20px 32px 28px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 16px;
+    border-top: 1px solid var(--line);
+    font-size: 12px;
+    color: var(--fg-3);
+}
+
+.indexer {
+    font-size: 11px;
+}
+
+.skip-link {
+    position: absolute;
+    left: 8px;
+    top: -48px;
+    z-index: 100;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+}
+
+.skip-link:focus {
+    top: 8px;
+}
+
+@media (max-width: 1100px) {
     .main-content {
-        margin-left: 0;
-        padding: var(--spacing-md);
+        padding: 24px 20px 40px;
+    }
+
+    .app-footer {
+        padding: 16px 20px 24px;
     }
 }
 
-/* Tablet Styles */
-@media (min-width: 769px) and (max-width: 1024px) {
+@media (max-width: 767px) {
     .main-content {
-        margin-left: 0;
-        padding: var(--spacing-lg);
+        padding: 16px 16px 32px;
+    }
+
+    .app-footer {
+        padding: 16px;
     }
 }
 </style>

@@ -1,15 +1,12 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { Microblock, Base64 } from '@cmts-dev/carmentis-sdk-core'
-import Button from 'primevue/button'
 import SelectButton from 'primevue/selectbutton'
 import { minWidth } from '@/utils/minWidth'
-import { useNavigation } from '@/router/navigation'
-
-const navigation = useNavigation();
+import { routes } from '@/router/navigation'
 
 const value = ref('Info')
-const options = ref(['Info', 'Raw Data'])
+const options = ref(['Info', 'Raw data'])
 const props = defineProps(['index', 'tx'])
 
 const tx = props.tx
@@ -23,25 +20,68 @@ onMounted(async () => {
 })
 </script>
 <template>
-    <div class="flex flex-row items-center justify-between mb-8">
-        <div>
-            <h5 v-if="minWidth(700)">Transaction {{ index + 1 }}</h5>
-            <h5 v-else>#{{ index + 1 }}</h5>
-        </div>
-        <div class="flex flex-row items-center gap-2">
-            <Button label="Explore" size="small" @click="navigation.microblock(hash)" />
-            <SelectButton v-model="value" :options="options" :allow-empty="false" />
+    <div class="tx-head">
+        <h5 class="tx-title"><span class="tx-index num">#{{ index + 1 }}</span> Microblock</h5>
+        <div class="tx-actions">
+            <SelectButton v-model="value" :options="options" :allow-empty="false" size="small" aria-label="Display" />
+            <RouterLink v-if="hash" :to="routes.microblock(hash)" class="link-button">
+                Open<span v-if="minWidth(700)">&nbsp;microblock</span> <i class="pi pi-arrow-right" aria-hidden="true"></i>
+            </RouterLink>
         </div>
     </div>
-    <div v-if="value === 'Raw Data'">
-        <p class="mono">{{ tx }}</p>
-    </div>
-    <div v-else>
-        <div>
-            <h4>Microblock Hash</h4>
+    <p v-if="value === 'Raw data'" class="mono raw">{{ tx }}</p>
+    <div v-else class="tx-info">
+        <div class="detail-section">
+            <h4>Hash</h4>
             <p class="mono">{{ hash }}</p>
-            <h4>Microblock Size</h4>
-            <p class="mono">{{ size }} bytes</p>
+        </div>
+        <div class="detail-section">
+            <h4>Size</h4>
+            <p class="num">{{ size }} bytes</p>
         </div>
     </div>
 </template>
+
+<style scoped>
+.tx-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.tx-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.tx-index {
+    font: 500 0.75rem var(--font-mono);
+    color: var(--fg-3);
+}
+
+.tx-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.tx-info {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px 24px;
+}
+
+.raw {
+    margin: 0;
+    font-size: 0.75rem;
+    max-height: 240px;
+    overflow: auto;
+}
+</style>

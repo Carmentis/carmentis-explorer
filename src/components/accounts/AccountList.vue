@@ -1,6 +1,6 @@
 <template>
     <div class="page">
-        <h2>Accounts</h2>
+        <PageHeader title="Accounts" subtitle="Token accounts and their balances" />
 
         <DataTable
             :value="accounts"
@@ -12,29 +12,27 @@
             :first="pagination.first"
             :totalRecords="pagination.totalRecords"
             @page="pagination.newPage"
-            stripedRows
-            showGridlines
-            selectionMode="single"
+            rowHover
             @row-click="onRowClick"
             class="clickable-table"
         >
             <template #empty>
-                <div class="empty-state">No accounts found.</div>
+                <div class="empty">No accounts found.</div>
             </template>
             <template #loading>
                 <ProgressSpinner />
             </template>
             <Column field="hash" header="ID">
                 <template #body="{ data }">
-                    <span class="mono-cell font-mono" :title="data.hash">{{ shortenHash(data.hash) }}</span>
+                    <RouterLink :to="routes.account(data.hash)" class="mono-cell entity-link" :title="data.hash">{{ shortenHash(data.hash) }}</RouterLink>
                 </template>
             </Column>
-            <Column v-if="minWidth(1000)" field="pk" header="Public Key">
+            <Column v-if="minWidth(1000)" field="pk" header="Public key">
                 <template #body="{ data }">
-                    <span class="mono-cell font-mono" :title="data.pk">{{ shortenHash(data.pk, 20, 4) || "(none)" }}</span>
+                    <span class="mono-cell" :title="data.pk">{{ shortenHash(data.pk, 20, 4) || "(none)" }}</span>
                 </template>
             </Column>
-            <Column field="balance" header="Balance">
+            <Column field="balance" header="Balance" headerClass="align-right" bodyClass="text-right num whitespace-nowrap">
                 <template #body="{ data }">
                     <PriceDisplay :amount="data.balance" :show-fiat="false" />
                 </template>
@@ -53,7 +51,8 @@ import type { DataTableRowClickEvent } from 'primevue/datatable';
 import Column from 'primevue/column'
 import ProgressSpinner from 'primevue/progressspinner'
 import * as api from "@/indexer-sdk/indexer-api";
-import { useNavigation } from '@/router/navigation'
+import { useNavigation, routes, isPlainRowClick } from '@/router/navigation'
+import PageHeader from '@/components/utils/PageHeader.vue'
 import { usePagination } from '@/utils/pagination'
 import PriceDisplay from "@/components/utils/PriceDisplay.vue"
 
@@ -70,7 +69,9 @@ export interface Account {
 }
 
 const onRowClick = (event: DataTableRowClickEvent) => {
-    navigation.account(event.data.hash)
+    if (isPlainRowClick(event.originalEvent)) {
+        navigation.account(event.data.hash)
+    }
 }
 
 onMounted(async () => {
