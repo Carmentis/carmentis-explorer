@@ -19,7 +19,7 @@
             </KpiTile>
 
             <KpiTile label="Avg block time" :loading="avgBlockTime === null">
-                {{ avgBlockTime?.toFixed(2) }} <small>s</small>
+                {{ avgBlockTime?.toFixed(1) }} <small>s</small>
                 <template #hint>last {{ STATS_WINDOW }} blocks</template>
             </KpiTile>
 
@@ -72,6 +72,7 @@ import { routes } from '@/router/navigation'
 import AmountDisplay from '@/components/utils/AmountDisplay.vue'
 import KpiTile from '@/components/home/KpiTile.vue'
 import BlockFeed, { type FeedBlock } from '@/components/home/BlockFeed.vue'
+import { blockCommitTime } from '@/utils/blockTime'
 import LatestMicroblocks, { type FeedMicroblock } from '@/components/home/LatestMicroblocks.vue'
 
 const POLL_MS = 1000
@@ -164,13 +165,14 @@ async function pollBlocks() {
     }
 
     for (const block of items) {
-        rememberBlockTime(block.height, new Date(block.milliseconds))
+        rememberBlockTime(block.height, blockCommitTime(block))
     }
 
     const feedItems = items.slice(0, FEED_BLOCKS)
     blocks.value = await Promise.all(feedItems.map(async (block) => ({
         height: block.height,
-        time: new Date(block.milliseconds),
+        // commit time, not the header time which is the commit time of the previous block
+        time: blockCommitTime(block),
         microblocks: block.microblocks,
         fees: block.feesInAtomics,
         ...(await getNodeInfo(block.proposerAddress)),
@@ -223,7 +225,7 @@ async function refreshMicroblocks() {
         await Promise.all(missing.map(async (height) => {
             const block = await api.appControllerGetBlocks({ height })
             const found = block.data.items[0]
-            if (found) rememberBlockTime(height, new Date(found.milliseconds))
+            if (found) rememberBlockTime(height, blockCommitTime(found))
         }))
 
         microblocks.value = items.map((mb) => ({

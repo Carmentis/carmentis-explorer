@@ -67,7 +67,7 @@
                     <span v-else>{{ data.chainRefName }}</span>
                 </template>
             </Column>
-            <Column field="amount" header="Amount" headerClass="align-right" bodyClass="text-right num whitespace-nowrap">
+            <Column field="amount" header="Amount" headerClass="align-right" bodyClass="align-right num whitespace-nowrap">
                 <template #body="{ data }">
                     <PriceDisplay :amount="data.amount" :show-fiat="false" />
                 </template>

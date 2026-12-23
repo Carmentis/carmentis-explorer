@@ -32,7 +32,7 @@
                     <span class="mono-cell" :title="data.pk">{{ shortenHash(data.pk, 20, 4) || "(none)" }}</span>
                 </template>
             </Column>
-            <Column field="balance" header="Balance" headerClass="align-right" bodyClass="text-right num whitespace-nowrap">
+            <Column field="balance" header="Balance" headerClass="align-right" bodyClass="align-right num whitespace-nowrap">
                 <template #body="{ data }">
                     <PriceDisplay :amount="data.balance" :show-fiat="false" />
                 </template>

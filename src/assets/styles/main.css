@@ -517,8 +517,14 @@ td.mono-cell,
     border-top: 1px solid var(--line);
 }
 
+/* numeric columns: put align-right in both headerClass and bodyClass
+   (a Tailwind text-right utility loses against PrimeVue's own td styles) */
 .align-right .p-datatable-column-header-content {
     justify-content: flex-end;
+}
+
+.p-datatable .p-datatable-tbody > tr > td.align-right {
+    text-align: right;
 }
 
 .center-header .p-datatable-column-header-content {

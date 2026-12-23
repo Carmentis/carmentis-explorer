@@ -61,7 +61,7 @@
                     <span class="num">{{ data.txInMempool }}</span>
                 </template>
             </Column>
-            <Column v-if="minWidth(1000)" field="votingPower" header="Voting power">
+            <Column v-if="minWidth(1000)" field="votingPower" header="Voting power" headerClass="align-right" bodyClass="align-right">
                 <template #body="{ data }">
                     <span class="mono-cell">
                         <NumberDisplay :value="data.votingPower" />

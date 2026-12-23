@@ -28,7 +28,11 @@
             <div class="details-card">
                 <div class="cards-grid">
                     <div class="detail-section">
-                        <h4>Time</h4>
+                        <h4>Committed</h4>
+                        <p class="num">{{ formatDate(block.committedAt) }}</p>
+                    </div>
+                    <div class="detail-section">
+                        <h4 title="BFT time: commit time of the previous block, as set by CometBFT in the block header">Header time (BFT)</h4>
                         <p class="num">{{ formatDate(block.header.time) }}</p>
                     </div>
                     <div class="detail-section">
@@ -148,6 +152,7 @@ import { useRoute } from 'vue-router'
 import TransactionDescription from '@/components/blocks/TransactionDescription.vue'
 import CollapsibleCard from '@/components/utils/CollapsibleCard.vue'
 import { formatDate } from "@/utils/formatTime"
+import { blockCommitTime } from '@/utils/blockTime'
 import * as api from "@/indexer-sdk/indexer-api";
 import { routes } from '@/router/navigation'
 import PageHeader from '@/components/utils/PageHeader.vue'
@@ -155,6 +160,7 @@ import AbbreviatedValue from '@/components/utils/AbbreviatedValue.vue'
 
 interface BlockData {
     blockHash: string
+    committedAt: Date
     header: {
         version: {
             block: string
@@ -239,6 +245,7 @@ onMounted(async () => {
 
         block.value = {
             blockHash: requestedBlock.hash,
+            committedAt: blockCommitTime(requestedBlock),
             header: {
                 version: {
                     block: requestedBlock.blockVersion.toString(),

@@ -51,7 +51,7 @@
                     <span :class="['node-status', data.statusClass]"><i :class="data.statusIcon" aria-hidden="true"></i> {{ data.statusLabel }}</span>
                 </template>
             </Column>
-            <Column field="votingPower" header="Staking">
+            <Column field="votingPower" header="Staking" headerClass="align-right" bodyClass="align-right">
                 <template #body="{ data }">
                     <span v-if="data.isValidator" class="mono-cell">
                         <NumberDisplay :value="data.votingPower" />
