@@ -446,6 +446,13 @@ td.mono-cell,
     padding: 16px 20px;
 }
 
+/* Item count after a list title: "Microblocks (3)" */
+.title-count {
+    margin-left: 2px;
+    font-weight: 500;
+    color: var(--fg-3);
+}
+
 /* Colored tag for a virtual blockchain type */
 .type-badge {
     display: inline-flex;

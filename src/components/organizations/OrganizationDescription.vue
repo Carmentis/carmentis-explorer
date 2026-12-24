@@ -42,8 +42,15 @@
                     </div>
                 </div>
             </div>
+            <RelatedEntities
+                v-if="applications.items.length > 0"
+                title="Applications"
+                :items="applications.items"
+                :has-more="applications.hasMore"
+                class="mt-6"
+            />
             <section v-if="certificates.length > 0" class="mt-6">
-                <h3 class="certificates-title">Certificates ({{ certificates.length }})</h3>
+                <h3 class="certificates-title">Certificates <span class="title-count">({{ certificates.length }})</span></h3>
                 <div class="certificates-list">
                     <OrganizationCertificateCard
                         v-for="cert in certificates"
@@ -66,6 +73,7 @@ import { routes } from '@/router/navigation'
 import PageHeader from '@/components/utils/PageHeader.vue'
 import { shortenHash } from '@/utils/shortenHash'
 import OrganizationCertificateCard from "./OrganizationCertificateCard.vue"
+import RelatedEntities, { type RelatedEntity } from '@/components/utils/RelatedEntities.vue'
 import {
     decodeOrganizationCertificate,
     type OrganizationCertificateView,
@@ -85,8 +93,29 @@ const organization = ref<{
 } | null>(null)
 
 const certificates = ref<OrganizationCertificateView[]>([])
+const applications = ref<{ items: RelatedEntity[], hasMore: boolean }>({ items: [], hasMore: false })
+const MAX_APPLICATIONS = 50
+
+/** Applications of the organization; a failure only hides the list */
+async function loadApplications() {
+    try {
+        const response = await api.appControllerGetApplications({ organization_id: orgHash, limit: MAX_APPLICATIONS })
+        applications.value = {
+            items: response.data.items.map((app) => ({
+                to: routes.application(app.virtualBlockchainId),
+                id: app.virtualBlockchainId,
+                title: app.name,
+                subtitle: app.description || app.homepageUrl,
+            })),
+            hasMore: response.data.hasMore,
+        }
+    } catch (error) {
+        console.error('Error fetching applications:', error)
+    }
+}
 
 onMounted(async () => {
+    loadApplications()
     try {
         const orgs = await api.appControllerGetOrganizations({ vb_id: orgHash });
         const org = orgs.data.items[0];

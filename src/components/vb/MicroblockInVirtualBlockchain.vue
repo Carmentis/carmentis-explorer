@@ -107,7 +107,7 @@
 
             <!-- Microblock Body -->
             <div class="details-card">
-                <h3>Sections <span class="count">· {{ microblock.body.transactions.length }}</span></h3>
+                <h3>Sections <span class="title-count">({{ microblock.body.transactions.length }})</span></h3>
                 <div>
                     <div v-if="microblock.body.transactions.length > 0" class="transactions-list">
                         <div
@@ -293,11 +293,6 @@ async function loadMicroblock() {
 .transaction-item.active-section {
     border-color: var(--accent);
     box-shadow: 0 0 0 3px var(--accent-soft);
-}
-
-.count {
-    color: var(--fg-3);
-    font-weight: 500;
 }
 
 .transactions-list {

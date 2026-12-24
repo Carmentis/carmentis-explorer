@@ -50,6 +50,14 @@
                 </div>
             </div>
 
+            <RelatedEntities
+                v-if="organizations.items.length > 0"
+                title="Organizations"
+                :items="organizations.items"
+                :has-more="organizations.hasMore"
+                class="mb-5"
+            />
+
             <section class="panel">
                 <h2 class="panel-head">
                     Balance evolution <span class="panel-hint">last {{ stats.balanceChart.data.length }} operation{{ stats.balanceChart.data.length === 1 ? '' : 's' }}</span>
@@ -93,6 +101,7 @@ import PageHeader from '@/components/utils/PageHeader.vue'
 import { shortenHash } from '@/utils/shortenHash'
 import PriceDisplay from "@/components/utils/PriceDisplay.vue"
 import AbbreviatedValue from '../utils/AbbreviatedValue.vue'
+import RelatedEntities, { type RelatedEntity } from '@/components/utils/RelatedEntities.vue'
 
 const route = useRoute()
 const accountHash = route.params.accountId as string
@@ -110,12 +119,33 @@ const accountObject = ref<{
 } | null>(null)
 const stats = ref<{ balanceChart: LineChartData } | null>(null)
 const showProofDialog = ref<boolean>(false)
+const organizations = ref<{ items: RelatedEntity[], hasMore: boolean }>({ items: [], hasMore: false })
+const MAX_ORGANIZATIONS = 50
+
+/** Organizations owned by the account; a failure only hides the list */
+async function loadOrganizations() {
+    try {
+        const response = await api.appControllerGetOrganizations({ account_id: accountHash, limit: MAX_ORGANIZATIONS })
+        organizations.value = {
+            items: response.data.items.map((org) => ({
+                to: routes.organization(org.virtualBlockchainId),
+                id: org.virtualBlockchainId,
+                title: org.name,
+                subtitle: [org.city, org.countryCode?.toUpperCase()].filter(Boolean).join(', '),
+            })),
+            hasMore: response.data.hasMore,
+        }
+    } catch (error) {
+        console.error('Error fetching organizations:', error)
+    }
+}
 
 function showProof() {
     showProofDialog.value = true
 }
 
 onMounted(async () => {
+    loadOrganizations()
     try {
         const accounts = await api.appControllerGetAccounts({ id: accountHash });
         const account = accounts.data.items[0];

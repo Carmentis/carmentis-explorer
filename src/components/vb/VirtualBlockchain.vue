@@ -152,7 +152,7 @@ onMounted(async () => {
             </div>
 
             <section class="details-card list-card">
-                <h3>Microblocks <span class="count">· {{ vbData.height }}</span></h3>
+                <h3>Microblocks <span class="title-count">({{ vbData.height }})</span></h3>
                 <ul v-if="vbData.microblockData.length > 0" class="microblocks-list">
                     <li v-for="({ hash, height }) in vbData.microblockData" :key="height">
                         <RouterLink :to="routes.microblock(hash)" class="microblock-item">
@@ -171,11 +171,6 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-.count {
-    color: var(--fg-3);
-    font-weight: 500;
-}
-
 .list-card {
     padding-bottom: 8px;
 }

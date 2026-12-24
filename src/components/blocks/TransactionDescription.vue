@@ -25,7 +25,7 @@ onMounted(async () => {
         <div class="tx-actions">
             <SelectButton v-model="value" :options="options" :allow-empty="false" size="small" aria-label="Display" />
             <RouterLink v-if="hash" :to="routes.microblock(hash)" class="link-button">
-                Open<span v-if="minWidth(700)">&nbsp;microblock</span> <i class="pi pi-arrow-right" aria-hidden="true"></i>
+                <span>Open<template v-if="minWidth(700)"> microblock</template></span><i class="pi pi-arrow-right" aria-hidden="true"></i>
             </RouterLink>
         </div>
     </div>

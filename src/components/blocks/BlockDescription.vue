@@ -113,7 +113,7 @@
 
             <!-- Transactions -->
             <div class="details-card">
-                <h3>Microblocks <span class="count">· {{ block.txs.length }}</span></h3>
+                <h3>Microblocks <span class="title-count">({{ block.txs.length }})</span></h3>
                 <div v-if="block.txs.length > 0" class="transactions-list">
                     <div v-for="(tx, index) in block.txs" :key="index" class="transaction-item">
                         <TransactionDescription :index="index" :tx="tx" />
@@ -123,7 +123,7 @@
             </div>
 
             <CollapsibleCard v-if="block.signatures.length > 0" :default-open="false">
-                <template #title>Signatures ({{ block.signatures.length }})</template>
+                <template #title>Signatures <span class="title-count">({{ block.signatures.length }})</span></template>
             <div class="signatures-list">
                 <div
                     v-for="(sig, index) in block.signatures"
@@ -288,11 +288,6 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.count {
-    color: var(--fg-3);
-    font-weight: 500;
-}
-
 .transactions-list,
 .signatures-list {
     display: flex;
